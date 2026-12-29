@@ -8,7 +8,7 @@ let currentUrl = null;
 let detectedPlatform = null;
 let selectedPlatformManually = null;
 let isDownloading = false;
-let downloadAbortSignal = null;
+let activePollId = 0;
 
 // Platform colors (monochrome variants)
 const platformColors = {
@@ -55,16 +55,40 @@ const errorSection = document.getElementById('errorSection');
 const errorTitle = document.getElementById('errorTitle');
 const errorMessage = document.getElementById('errorMessage');
 const retryBtn = document.getElementById('retryBtn');
+const changeUrlBtn = document.getElementById('changeUrlBtn');
 
 // Helpers
 function showSection(section) {
-  document.querySelectorAll('section[id$="Section"]').forEach(s => s.classList.add('hidden'));
+  document.querySelectorAll('main > section:not(.platform-selector-section)').forEach(s => s.classList.add('hidden'));
   if (section) section.classList.remove('hidden');
 }
 
+function cleanDisplayMessage(message) {
+  const text = String(message || '');
+  // Jangan pernah tampilkan dump command / usage yt-dlp ke user
+  if (/usage:|no such option|yt-dlp exited|\[download\]/i.test(text)) {
+    return 'Gagal mengunduh video. Coba format lain atau ulangi beberapa saat lagi.';
+  }
+  return text || 'Terjadi kesalahan. Coba lagi.';
+}
+
 function showError(message, target = urlError) {
-  target.textContent = message;
+  target.textContent = cleanDisplayMessage(message);
   target.classList.remove('hidden');
+}
+
+// Pastikan semua tombol kembali normal (hitam, bisa diklik) dan animasi berhenti
+function resetDownloadUI() {
+  isDownloading = false;
+  downloadBtn.disabled = false;
+  downloadBtn.textContent = 'Unduh';
+  document.querySelectorAll('.format-btn').forEach(b => {
+    b.classList.remove('downloading');
+    b.disabled = false;
+    if (selectedFormat && b.dataset.formatId === selectedFormat) {
+      b.classList.add('selected');
+    }
+  });
 }
 
 function clearError(target = urlError) {
@@ -100,20 +124,23 @@ async function apiCall(method, path, body = null) {
 platformBtns.forEach(btn => {
   btn.addEventListener('click', () => {
     // Cancel any ongoing download
-    if (isDownloading) {
-      cancelDownload();
+    activePollId++;
+    if (isDownloading && currentJob) {
+      apiCall('POST', `/downloads/${currentJob.id}/cancel`, {}).catch(() => {});
     }
-    
+    resetDownloadUI();
+    isDownloading = false;
+
     platformBtns.forEach(b => b.classList.remove('selected'));
     btn.classList.add('selected');
-    
+
     selectedPlatformManually = btn.dataset.platform;
     const platformInfo = platformColors[selectedPlatformManually];
     platformName.textContent = platformInfo.label.toUpperCase();
     platformName.style.backgroundColor = platformInfo.bg;
-    
-    // Show input section
-    inputSection.classList.remove('hidden');
+
+    // Show input section only
+    showSection(inputSection);
     urlInput.focus();
   });
 });
@@ -162,6 +189,7 @@ urlInput.addEventListener('input', () => {
     formatsList.innerHTML = '';
     selectedFormat = null;
     downloadBtn.style.display = 'none';
+    downloadBtn.disabled = false;
     clearError(formatError);
   }
 });
@@ -233,6 +261,7 @@ async function getMetadata(platform) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'format-btn';
+          btn.dataset.formatId = format.id;
           btn.innerHTML = `
             <span class="format-label">${format.label}</span>
             <span class="format-desc">${format.description}</span>
@@ -265,20 +294,16 @@ async function getMetadata(platform) {
 
 // Step 3: Start download
 downloadBtn.addEventListener('click', async () => {
-  if (!selectedFormat) {
-    showError('Pilih format terlebih dahulu', formatError);
+  if (!selectedFormat || isDownloading) {
+    if (!selectedFormat) showError('Pilih format terlebih dahulu', formatError);
     return;
   }
 
   try {
     downloadBtn.disabled = true;
+    downloadBtn.textContent = 'Memproses...';
     isDownloading = true;
-
-    // Add animation ke selected format button
-    const selectedBtn = document.querySelector('.format-btn.selected');
-    if (selectedBtn) {
-      selectedBtn.classList.add('downloading');
-    }
+    clearError(formatError);
 
     const downloadSubtitle = document.getElementById('downloadSubtitle').checked;
     const downloadThumbnail = document.getElementById('downloadThumbnail').checked;
@@ -295,19 +320,18 @@ downloadBtn.addEventListener('click', async () => {
 
     // Show progress
     showSection(progressSection);
-    progressMessage.textContent = 'Memulai unduhan...';
-    progressFill.style.width = '0%';
+    progressMessage.textContent = 'Menghubungkan ke platform...';
+    progressFill.style.width = '1%';
     progressPercent.textContent = '0%';
+    progressFill.classList.add('active');
 
     // Poll for progress
     await pollProgress(result.id);
   } catch (error) {
+    resetDownloadUI();
+    showSection(metadataSection);
+    downloadBtn.style.display = 'block';
     showError(error.response?.message || error.message, formatError);
-    downloadBtn.disabled = false;
-    isDownloading = false;
-    
-    // Remove animation
-    document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('downloading'));
   }
 });
 
@@ -322,76 +346,75 @@ function saveCompletedFile(jobId) {
 }
 
 // Poll progress
-async function pollProgress(jobId, maxAttempts = 600) {
+async function pollProgress(jobId, maxAttempts = 1200) {
+  const pollId = ++activePollId;
   let attempts = 0;
-  downloadAbortSignal = false;
+  let lastShown = 0;
 
-  while (attempts < maxAttempts && !downloadAbortSignal) {
+  while (attempts < maxAttempts && pollId === activePollId) {
     try {
       const result = await apiCall('GET', `/downloads/${jobId}`);
 
-      if (downloadAbortSignal) break;
+      if (pollId !== activePollId) return;
 
-      progressFill.style.width = `${result.progress}%`;
-      progressPercent.textContent = `${result.progress}%`;
-      progressMessage.textContent = result.message || 'Mengunduh...';
+      const pct = Math.max(lastShown, Math.round(result.progress || 0));
+      lastShown = pct;
+      progressFill.style.width = `${pct}%`;
+      progressPercent.textContent = `${pct}%`;
+      progressMessage.textContent = cleanDisplayMessage(result.message || 'Mengunduh...');
 
       if (result.status === 'completed') {
-        // Success - remove animation
-        document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('downloading'));
+        progressFill.classList.remove('active');
+        resetDownloadUI();
         showSection(successSection);
         successFilename.textContent = result.filename || 'Download berhasil';
         saveFileBtn.onclick = () => saveCompletedFile(jobId);
-        isDownloading = false;
         saveCompletedFile(jobId);
         return;
       }
 
       if (result.status === 'failed') {
-        // Error - remove animation
-        document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('downloading'));
+        progressFill.classList.remove('active');
+        resetDownloadUI();
         errorTitle.textContent = 'Unduhan Gagal';
-        errorMessage.textContent = result.error?.message || 'Unduhan gagal tanpa pesan error';
+        errorMessage.textContent = cleanDisplayMessage(result.error?.message);
         showSection(errorSection);
-        downloadBtn.disabled = false;
-        isDownloading = false;
+        return;
+      }
+
+      if (result.status === 'cancelled') {
+        progressFill.classList.remove('active');
+        resetDownloadUI();
+        errorTitle.textContent = 'Unduhan Dibatalkan';
+        errorMessage.textContent = 'Kamu membatalkan unduhan ini.';
+        showSection(errorSection);
         return;
       }
 
       // Still downloading, wait and retry
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise(resolve => setTimeout(resolve, 600));
       attempts++;
     } catch (error) {
-      if (downloadAbortSignal) break;
+      if (pollId !== activePollId) return;
       console.error('Progress poll error:', error);
       await new Promise(resolve => setTimeout(resolve, 1000));
       attempts++;
     }
   }
 
-  // Check if cancelled
-  if (downloadAbortSignal) {
-    document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('downloading'));
-    errorTitle.textContent = 'Unduhan Dibatalkan';
-    errorMessage.textContent = 'Anda telah membatalkan unduhan ini.';
-    showSection(errorSection);
-    downloadBtn.disabled = false;
-    isDownloading = false;
-    return;
-  }
+  if (pollId !== activePollId) return;
 
   // Timeout
-  document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('downloading'));
+  progressFill.classList.remove('active');
+  resetDownloadUI();
   errorTitle.textContent = 'Waktu Unduhan Habis';
   errorMessage.textContent = 'Unduhan memakan waktu terlalu lama. Silakan coba lagi.';
   showSection(errorSection);
-  downloadBtn.disabled = false;
-  isDownloading = false;
 }
 
 // Cancel download
 function cancelDownload() {
-  downloadAbortSignal = true;
+  activePollId++;
   if (currentJob) {
     // Try to abort on backend too
     apiCall('POST', `/downloads/${currentJob.id}/cancel`, {}).catch(() => {});
@@ -401,37 +424,49 @@ function cancelDownload() {
 // Cancel button
 cancelBtn.addEventListener('click', () => {
   cancelDownload();
+  progressFill.classList.remove('active');
+  resetDownloadUI();
+  showSection(metadataSection);
+  downloadBtn.style.display = selectedFormat ? 'block' : 'none';
 });
 
-// Download again
+// Download again (reset total)
 downloadAgainBtn.addEventListener('click', () => {
   cancelDownload();
+  resetDownloadUI();
   urlInput.value = '';
-  urlInput.focus();
   currentJob = null;
   selectedFormat = null;
   currentUrl = null;
   detectedPlatform = null;
   selectedPlatformManually = null;
-  isDownloading = false;
-  downloadAbortSignal = false;
+  formatsList.innerHTML = '';
+  downloadBtn.style.display = 'none';
   clearError();
-  
+  clearError(formatError);
+
   // Reset platform selection
   platformBtns.forEach(b => b.classList.remove('selected'));
-  inputSection.classList.add('hidden');
-  
-  // Show main view
   showSection(null);
-  
-  urlInput.disabled = false;
   urlForm.querySelector('button').disabled = false;
-  downloadBtn.disabled = false;
 });
 
-// Retry after error
+if (changeUrlBtn) {
+  changeUrlBtn.addEventListener('click', () => downloadAgainBtn.click());
+}
+
+// Retry / Coba Lagi: kembali ke pilihan format dengan tombol normal
 retryBtn.addEventListener('click', () => {
-  downloadAgainBtn.click();
+  cancelDownload();
+  resetDownloadUI();
+  currentJob = null;
+  clearError(formatError);
+  if (currentUrl && formatsList.children.length > 0) {
+    showSection(metadataSection);
+    downloadBtn.style.display = selectedFormat ? 'block' : 'none';
+  } else {
+    downloadAgainBtn.click();
+  }
 });
 
 // Format duration helper

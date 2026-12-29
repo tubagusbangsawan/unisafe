@@ -197,16 +197,16 @@ export class YouTubeAdapter extends PlatformAdapter {
     
     // Parsing error khusus YouTube
     if (errorMessage.includes('private')) {
-      return { ...base, code: 'VIDEO_PRIVATE', message: 'Video is private' };
+      return { ...base, code: 'VIDEO_PRIVATE', message: 'Video YouTube ini privat dan tidak bisa diunduh.' };
     }
     if (errorMessage.includes('age-restricted')) {
-      return { ...base, code: 'AGE_RESTRICTED', message: 'Video is age-restricted' };
+      return { ...base, code: 'AGE_RESTRICTED', message: 'Video ini dibatasi usia sehingga tidak bisa diunduh tanpa verifikasi.' };
     }
     if (errorMessage.includes('Video unavailable')) {
-      return { ...base, code: 'VIDEO_UNAVAILABLE', message: 'Video is unavailable' };
+      return { ...base, code: 'VIDEO_UNAVAILABLE', message: 'Video YouTube tidak tersedia atau sudah dihapus.' };
     }
     if (errorMessage.includes('Sign in to confirm')) {
-      return { ...base, code: 'LOGIN_REQUIRED', message: 'Video requires sign in' };
+      return { ...base, code: 'LOGIN_REQUIRED', message: 'YouTube sedang meminta verifikasi keamanan. Coba lagi nanti.' };
     }
     
     return base;

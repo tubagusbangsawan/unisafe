@@ -37,9 +37,9 @@ export class TikTokAdapter extends PlatformAdapter {
       url: validated.normalized,
       videoId: validated.videoId,
       formats: [
-        { id: 'best', label: 'Best Quality', description: 'Video dengan watermark (kualitas terbaik)' },
-        { id: 'best_nowm', label: 'Best (No Watermark)', description: 'Video tanpa watermark (best effort)' },
-        { id: 'audio', label: 'Audio Only', description: 'Hanya audio (MP3)' },
+        { id: 'best_nowm', label: 'Best (No Watermark)', description: 'Video tanpa watermark, MP4', category: 'video' },
+        { id: 'best', label: 'Best Quality (Watermark)', description: 'Versi original dengan watermark', category: 'video' },
+        { id: 'audio', label: 'Audio Only', description: 'Hanya audio (MP3)', category: 'audio' },
       ],
     };
   }
@@ -61,8 +61,10 @@ export class TikTokAdapter extends PlatformAdapter {
         args.push('-f', 'best');
         break;
       case 'best_nowm':
-        args.push('-f', 'best');
-        args.push('--no-watermark');
+        // yt-dlp tidak punya flag --no-watermark. Format 'download' di TikTok adalah versi watermark,
+        // sedangkan stream h264/bytevc1 (format_note bukan 'watermarked') adalah versi tanpa watermark.
+        // Utamakan h264 (avc) agar bisa diputar di HP maupun browser mana pun.
+        args.push('-f', 'b[format_note!=watermarked][vcodec^=avc]/b[format_note!=watermarked]/b');
         break;
       case 'audio':
         args.push('-f', 'ba[acodec!=none]/ba');
@@ -91,13 +93,13 @@ export class TikTokAdapter extends PlatformAdapter {
     const base = super.parseDownloadError(errorMessage);
     
     if (errorMessage.includes('private') || errorMessage.includes('Private')) {
-      return { ...base, code: 'VIDEO_PRIVATE', message: 'Video is private' };
+      return { ...base, code: 'VIDEO_PRIVATE', message: 'Video TikTok ini privat dan tidak bisa diunduh.' };
     }
     if (errorMessage.includes('removed') || errorMessage.includes('Removed')) {
-      return { ...base, code: 'VIDEO_REMOVED', message: 'Video has been removed' };
+      return { ...base, code: 'VIDEO_REMOVED', message: 'Video TikTok sudah dihapus oleh pengunggah.' };
     }
     if (errorMessage.includes('suspended') || errorMessage.includes('Suspended')) {
-      return { ...base, code: 'ACCOUNT_SUSPENDED', message: 'Account suspended' };
+      return { ...base, code: 'ACCOUNT_SUSPENDED', message: 'Akun TikTok pemilik video sedang ditangguhkan.' };
     }
     
     return base;

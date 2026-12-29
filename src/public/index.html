@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>unisafe</title>
-  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/styles.css?v=3">
 </head>
 <body>
   <div class="container">
@@ -141,8 +141,9 @@
           <p class="error-icon">✕</p>
           <h3 id="errorTitle">Unduhan Gagal</h3>
           <p id="errorMessage"></p>
-          <div class="error-actions">
-            <button id="retryBtn" class="btn btn-secondary">Coba Lagi</button>
+          <div class="error-actions success-actions">
+            <button id="retryBtn" class="btn btn-primary">Coba Lagi</button>
+            <button id="changeUrlBtn" class="btn btn-secondary">Ganti Link</button>
           </div>
         </div>
       </section>
@@ -154,6 +155,6 @@
     </footer>
   </div>
 
-  <script src="/app.js"></script>
+  <script src="/app.js?v=3"></script>
 </body>
 </html>

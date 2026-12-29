@@ -3,7 +3,7 @@ import { createReadStream, existsSync } from 'fs';
 import { basename, extname, resolve, sep } from 'path';
 import { platformRegistry } from '../platforms/index.js';
 import { Downloader } from '../core/downloader.js';
-import { errorToJSON } from '../core/errors.js';
+import { errorToJSON, toFriendlyMessage } from '../core/errors.js';
 
 const DOWNLOAD_DIR = resolve('./tmp/downloads');
 
@@ -57,7 +57,9 @@ router.post('/metadata', express.json(), async (req, res) => {
       formats: adapterMetadata.formats || [],
     });
   } catch (error) {
+    console.error('[Metadata] Failed:', error.message);
     const errorResponse = errorToJSON(error);
+    errorResponse.message = toFriendlyMessage(error.message, platform || '');
     res.status(errorResponse.statusCode || 400).json(errorResponse);
   }
 });
@@ -99,9 +101,12 @@ router.post('/downloads', express.json(), async (req, res) => {
 
     // Start download asynchronously
     setImmediate(async () => {
-      try {
-        job.markDownloading();
+      const controller = new AbortController();
+      jobManager.setDownloadController(job.id, controller);
+      const startedAfterMs = Date.now();
+      const maxAttempts = 3;
 
+      try {
         // Build download args
         const args = adapter.buildDownloadArgs(url, format, {
           outputPath: './tmp/downloads',
@@ -109,18 +114,50 @@ router.post('/downloads', express.json(), async (req, res) => {
           downloadThumbnail: downloadThumbnail || false,
         });
 
-        // Run download
-        const result = await downloader.download(url, args, {
-          outputPath: './tmp/downloads',
-          onProgress: (progress, message) => {
-            job.updateProgress(progress, message);
-          },
-        });
+        let result = null;
+        let lastError = null;
 
-        job.markCompleted(result.filename, result.filesize, result.filepath);
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          if (controller.signal.aborted || job.status === 'cancelled') return;
+
+          try {
+            job.markDownloading();
+            job.updateProgress(1, attempt > 1 ? `Mencoba ulang... (percobaan ${attempt}/${maxAttempts})` : 'Memulai unduhan...');
+
+            result = await downloader.download(url, args, {
+              outputPath: './tmp/downloads',
+              signal: controller.signal,
+              startedAfterMs,
+              onProgress: (progress, message) => {
+                if (job.status !== 'cancelled') job.updateProgress(progress, message);
+              },
+            });
+            break;
+          } catch (error) {
+            lastError = error;
+            console.error(`[Download] Job ${job.id} attempt ${attempt}/${maxAttempts} failed:`, (error.details?.raw || error.message || '').slice(-600));
+            const msg = String(error.message || '').toLowerCase();
+            const transient = msg.includes('gagal mengambil data') || msg.includes('koneksi') ||
+              msg.includes('batasi') || msg.includes('membatasi') || msg.includes('dibatasi');
+            if (!transient || attempt === maxAttempts) break;
+            job.updateProgress(0, `Koneksi platform terganggu, mencoba lagi (${attempt}/${maxAttempts - 1})...`);
+            await new Promise(r => setTimeout(r, 2000));
+          }
+        }
+
+        if (!result) {
+          throw lastError || new Error('Download failed');
+        }
+        if (job.status !== 'cancelled') {
+          job.markCompleted(result.filename, result.filesize, result.filepath);
+        }
       } catch (error) {
+        if (job.status === 'cancelled' || controller.signal.aborted) return;
+        console.error(`[Download] Job ${job.id} failed permanently:`, error.message);
         const parsedError = adapter.parseDownloadError(error.message || error.toString());
         job.markFailed(parsedError);
+      } finally {
+        jobManager.activeDownloads.delete(job.id);
       }
     });
 
@@ -230,7 +267,7 @@ router.post('/downloads/:id/cancel', express.json(), (req, res) => {
       });
     }
 
-    if (job.status !== 'downloading') {
+    if (job.status !== 'downloading' && job.status !== 'pending') {
       return res.status(400).json({
         error: 'INVALID_STATE',
         message: `Cannot cancel job in ${job.status} state`,

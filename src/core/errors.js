@@ -51,6 +51,52 @@ export class UnsupportedPlatformError extends AppError {
   }
 }
 
+/**
+ * Ubah error teknis mentah (stderr yt-dlp, kode shell, usage text) menjadi pesan singkat yang enak dibaca user.
+ * Detail mentah tetap ada di log server, tidak dikirim ke UI.
+ */
+export function toFriendlyMessage(raw = '', platform = '') {
+  const msg = String(raw || '').toLowerCase();
+
+  if (!raw) return 'Unduhan gagal. Coba ulangi beberapa saat lagi.';
+  if (msg.includes('no such option') || msg.includes('usage:') || msg.includes('syntax error')) {
+    return 'Pengaturan format tidak sesuai. Silakan pilih format lain.';
+  }
+  if (msg.includes('private') || msg.includes('login_required') || msg.includes('account suspended')) {
+    return 'Konten ini privat atau akunnya dibatasi, jadi tidak bisa diunduh.';
+  }
+  if (msg.includes('suspended')) {
+    return 'Akun pemilik video sedang ditangguhkan.';
+  }
+  if (msg.includes('removed') || msg.includes('not available') || msg.includes('video unavailable') ||
+      msg.includes('does not exist') || msg.includes('deleted') || msg.includes('404')) {
+    return 'Video tidak ditemukan atau sudah dihapus oleh pengunggah.';
+  }
+  if (msg.includes('sign in to confirm') || msg.includes('confirm you') || msg.includes('login') ||
+      msg.includes('cookies') || msg.includes('bot')) {
+    return 'Platform sedang meminta verifikasi keamanan. Coba lagi nanti atau pilih video lain.';
+  }
+  if (msg.includes('unable to extract') || msg.includes('extraction failed') || msg.includes('unable to download webpage')) {
+    return 'Gagal mengambil data video dari platform. Biasanya sementara, coba ulangi sekali lagi.';
+  }
+  if (msg.includes('timed out') || msg.includes('timeout') || msg.includes('connection') ||
+      msg.includes('network') || msg.includes('temporarily unavailable') || msg.includes('503') || msg.includes('502')) {
+    return 'Koneksi ke server platform terputus. Coba lagi beberapa saat lagi.';
+  }
+  if (msg.includes('403') || msg.includes('429') || msg.includes('rate') || msg.includes('forbidden')) {
+    return 'Akses ke platform sedang dibatasi sementara. Coba lagi dalam beberapa menit.';
+  }
+  if (msg.includes('unsupported url')) {
+    return 'Link ini tidak didukung. Pastikan link video-nya benar dan lengkap.';
+  }
+  if (msg.includes('abort')) {
+    return 'Unduhan dibatalkan.';
+  }
+
+  if (platform) return `Gagal mengunduh dari ${platform}. Coba format lain atau ulangi lagi.`;
+  return 'Gagal mengunduh video. Coba format lain atau ulangi beberapa saat lagi.';
+}
+
 export function errorToJSON(error) {
   if (error instanceof AppError) {
     return {

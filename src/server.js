@@ -15,7 +15,14 @@ const jobManager = new JobManager();
 
 // Middleware
 app.use(express.json({ limit: '10kb' }));
-app.use(express.static(path.join(__dirname, 'public')));
+app.use(express.static(path.join(__dirname, 'public'), {
+  etag: true,
+  maxAge: 0,
+  setHeaders: (res) => {
+    // Pastikan HP/desktop tidak memakai JS atau CSS versi lama setelah update
+    res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  },
+}));
 
 // Store jobManager di app untuk diakses routes
 app.set('jobManager', jobManager);

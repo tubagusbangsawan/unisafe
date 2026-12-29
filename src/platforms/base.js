@@ -1,3 +1,5 @@
+import { toFriendlyMessage } from '../core/errors.js';
+
 export class PlatformAdapter {
   constructor(name) {
     this.name = name;
@@ -49,7 +51,7 @@ export class PlatformAdapter {
   parseDownloadError(errorMessage) {
     return {
       code: 'DOWNLOAD_ERROR',
-      message: errorMessage,
+      message: toFriendlyMessage(errorMessage, this.name),
       platform: this.name,
     };
   }

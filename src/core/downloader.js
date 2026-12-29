@@ -2,7 +2,9 @@ import { spawn } from 'child_process';
 import { createWriteStream, existsSync, mkdirSync, readdirSync, statSync } from 'fs';
 import { dirname, join } from 'path';
 import { config } from '../config.js';
-import { DownloadError } from './errors.js';
+import { DownloadError, toFriendlyMessage } from './errors.js';
+
+const MEDIA_EXTS = new Set(['.mp4', '.mkv', '.webm', '.mov', '.mp3', '.m4a', '.wav', '.aac', '.opus', '.ogg', '.flac']);
 
 export class Downloader {
   constructor(ytDlpPath = config.paths.ytDlp, ytDlpArgs = config.paths.ytDlpArgs || []) {
@@ -83,94 +85,162 @@ export class Downloader {
    * @returns {Promise<{ filename, filesize }>}
    */
   async download(url, args, options = {}) {
-    const { outputPath, onProgress, signal } = options;
+    const { outputPath, onProgress, signal, startedAfterMs = Date.now() } = options;
 
     // Pastikan folder output ada
     if (outputPath && !existsSync(outputPath)) {
       mkdirSync(outputPath, { recursive: true });
     }
 
-    return new Promise((resolve, reject) => {
-      const ytDlpArgs = [...args];
+    // Format bv+ba berarti ada 2 stream yang diunduh (video lalu audio)
+    const formatIndex = args.indexOf('-f');
+    const formatSelector = formatIndex >= 0 ? String(args[formatIndex + 1] || '') : '';
+    const totalParts = formatSelector.includes('+') ? 2 : 1;
 
-      // Progress dan output
-      ytDlpArgs.push('--progress');
-      ytDlpArgs.push('--progress-template');
-      ytDlpArgs.push('[download] %(progress)s');
-      
-      // No warnings
-      ytDlpArgs.push('--no-warnings');
+    return new Promise((resolve, reject) => {
+      const ytDlpArgs = [
+        ...args,
+        '--progress',
+        '--newline',
+        '--retries', '5',
+        '--extractor-retries', '5',
+        '--no-warnings',
+      ];
 
       console.log(`[Downloader] Starting download with args:`, ytDlpArgs);
 
-      const process = spawn(this.ytDlpPath, this.buildFullArgs(ytDlpArgs), {
+      const proc = spawn(this.ytDlpPath, this.buildFullArgs(ytDlpArgs), {
         stdio: ['ignore', 'pipe', 'pipe'],
         signal,
       });
 
-      let stdout = '';
+      let lineBuffer = '';
       let stderr = '';
-      let lastProgress = 0;
+      let tailLog = '';
+      let lastProgress = -1;
+      let partsDone = 0;
+      let sawCompleteForPart = false;
+      let settled = false;
 
-      process.stdout.on('data', (data) => {
-        const text = data.toString();
-        stdout += text;
-        
-        // Parse progress: [download] 45.3%
-        const progressMatch = text.match(/\[download\]\s+([\d.]+)%/);
-        if (progressMatch) {
-          const progress = Math.min(99, Math.round(parseFloat(progressMatch[1])));
-          if (progress !== lastProgress) {
-            lastProgress = progress;
-            if (onProgress) {
-              onProgress(progress, `Downloading... ${progress}%`);
-            }
-          }
+      const reportProgress = (progress, message) => {
+        const clamped = Math.min(99, Math.max(0, progress));
+        if (clamped !== lastProgress || (message && message !== lastMessage)) {
+          lastProgress = clamped;
+          lastMessage = message;
+          if (onProgress) onProgress(clamped, message);
         }
+      };
+      let lastMessage = '';
+
+      reportProgress(1, 'Menghubungkan ke platform...');
+
+      const handleLine = (line) => {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+
+        tailLog = (tailLog + '\n' + trimmed).slice(-8000);
+
+        // Setelah satu stream selesai (100%) dan stream berikutnya mulai, hitung bagiannya
+        const pctMatch = trimmed.match(/\[download\]\s+([\d.]+)%/);
+        if (pctMatch) {
+          const rawPct = parseFloat(pctMatch[1]);
+          if (rawPct < 50) sawCompleteForPart = false;
+          if (rawPct >= 99.9 && !sawCompleteForPart) {
+            sawCompleteForPart = true;
+            if (partsDone < totalParts - 1) partsDone += 1;
+          }
+          const speedMatch = trimmed.match(/at\s+([\d.]+\s*\w+\/s)/);
+          const overall = Math.round(((partsDone + rawPct / 100) / totalParts) * 100);
+          const message = speedMatch
+            ? `Mengunduh... (${speedMatch[1].replace(/\s+/g, '')})`
+            : 'Mengunduh video...';
+          reportProgress(Math.max(1, overall), message);
+          return;
+        }
+
+        if (trimmed.includes('[Merger]')) {
+          reportProgress(97, 'Menggabungkan video dan audio...');
+          return;
+        }
+        if (trimmed.includes('[ExtractAudio]')) {
+          reportProgress(97, 'Mengonversi audio...');
+          return;
+        }
+        if (trimmed.includes('Extracting URL') || trimmed.includes('Downloading webpage')) {
+          reportProgress(lastProgress < 1 ? 1 : lastProgress, 'Mengambil link video dari platform...');
+        }
+      };
+
+      const flushLines = (flush = false) => {
+        const parts = lineBuffer.split(/\r\n|\r|\n/);
+        const remainder = parts.pop();
+        for (const line of parts) handleLine(line);
+        if (flush) {
+          handleLine(remainder);
+          lineBuffer = '';
+        } else {
+          lineBuffer = remainder;
+        }
+      };
+
+      proc.stdout.on('data', (data) => {
+        lineBuffer += data.toString();
+        flushLines(false);
       });
 
-      process.stderr.on('data', (data) => {
+      proc.stderr.on('data', (data) => {
         stderr += data.toString();
       });
 
-      process.on('error', (err) => {
-        reject(new DownloadError(`Failed to spawn yt-dlp: ${err.message}`));
+      proc.on('error', (err) => {
+        if (settled) return;
+        settled = true;
+        console.error('[Downloader] Process error:', err.message);
+        reject(new DownloadError(toFriendlyMessage(err.name === 'AbortError' ? 'aborted' : err.message), { raw: err.message }));
       });
 
-      process.on('close', (code) => {
+      proc.on('close', (code) => {
+        if (settled) return;
+        settled = true;
+        flushLines(true);
+
         if (code !== 0) {
-          const errorMsg = stderr || stdout || 'Unknown error';
-          reject(new DownloadError(`yt-dlp exited with code ${code}: ${errorMsg}`));
-        } else {
-          // Find most recently written downloaded file
-          if (outputPath && existsSync(outputPath)) {
-            const files = readdirSync(outputPath)
-              .map(name => {
-                const filepath = join(outputPath, name);
-                const stats = statSync(filepath);
-                return { name, filepath, stats };
-              })
-              .filter(entry => entry.stats.isFile() && !entry.name.endsWith('.part') && !entry.name.endsWith('.ytdl'))
-              .sort((a, b) => b.stats.mtimeMs - a.stats.mtimeMs);
+          const rawError = stderr || tailLog || 'Unknown error';
+          console.error(`[Downloader] yt-dlp exited with code ${code}:\n${rawError.slice(-2000)}`);
+          reject(new DownloadError(toFriendlyMessage(rawError), { raw: rawError.slice(-2000) }));
+          return;
+        }
 
-            if (files.length > 0) {
-              const latest = files[0];
+        // Ambil file hasil unduhan terbaru (abaikan file parsial, thumbnail, dan subtitle kecuali tidak ada media)
+        if (outputPath && existsSync(outputPath)) {
+          const candidates = readdirSync(outputPath)
+            .map(name => {
+              const filepath = join(outputPath, name);
+              const stats = statSync(filepath);
+              return { name, filepath, stats };
+            })
+            .filter(entry => entry.stats.isFile() && !/\.(part|ytdl|tmp|json)$/i.test(entry.name))
+            // hanya file yang dibuat setelah job mulai supaya tidak salah ambil file job lain
+            .filter(entry => entry.stats.mtimeMs >= startedAfterMs - 2000);
 
-              if (onProgress) {
-                onProgress(100, 'Download complete');
-              }
+          const mediaFiles = candidates
+            .filter(entry => MEDIA_EXTS.has(entry.name.slice(entry.name.lastIndexOf('.')).toLowerCase()))
+            .sort((a, b) => b.stats.mtimeMs - a.stats.mtimeMs);
+          const pool = mediaFiles.length > 0 ? mediaFiles : candidates.sort((a, b) => b.stats.mtimeMs - a.stats.mtimeMs);
 
-              resolve({
-                filename: latest.name,
-                filepath: latest.filepath,
-                filesize: latest.stats.size,
-              });
-            } else {
-              reject(new DownloadError('No file found after download'));
-            }
+          if (pool.length > 0) {
+            const latest = pool[0];
+            if (onProgress) onProgress(100, 'Mengirim file ke browser...');
+            resolve({
+              filename: latest.name,
+              filepath: latest.filepath,
+              filesize: latest.stats.size,
+            });
           } else {
-            reject(new DownloadError('Output path does not exist'));
+            reject(new DownloadError('File hasil unduhan tidak ditemukan. Coba ulangi.'));
           }
+        } else {
+          reject(new DownloadError('Folder output tidak ditemukan.'));
         }
       });
     });
