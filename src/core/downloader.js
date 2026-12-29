@@ -6,6 +6,23 @@ import { DownloadError, toFriendlyMessage } from './errors.js';
 
 const MEDIA_EXTS = new Set(['.mp4', '.mkv', '.webm', '.mov', '.mp3', '.m4a', '.wav', '.aac', '.opus', '.ogg', '.flac']);
 
+/**
+ * Parse baris progres streaming yt-dlp. Mengabaikan baris ringkasan akhir
+ * ("100% of 3.36MiB in 00:00 at ..."). Mendukung estimasi "~10.00MiB" dan
+ * kecepatan "Unknown B/s" yang umum pada YouTube/TikTok.
+ * @returns {{ percent: number, speed: string|null }|null}
+ */
+export function parseYtDlpProgress(line) {
+  const trimmed = String(line || '').trim();
+  const match = trimmed.match(/^\[download\]\s+([\d.]+)%\s+of\s+/);
+  if (!match || /\bin\s+\d{2}:\d{2}/.test(trimmed)) return null;
+  const speedMatch = trimmed.match(/\bat\s+([\d.]+\s*\w+\/s)\b/);
+  return {
+    percent: parseFloat(match[1]),
+    speed: speedMatch ? speedMatch[1].replace(/\s+/g, '') : null,
+  };
+}
+
 export class Downloader {
   constructor(ytDlpPath = config.paths.ytDlp, ytDlpArgs = config.paths.ytDlpArgs || []) {
     this.ytDlpPath = ytDlpPath;
@@ -124,6 +141,7 @@ export class Downloader {
       });
 
       let lineBuffer = '';
+      let stderrLineBuffer = '';
       let stderr = '';
       let tailLog = '';
       let lastProgress = -1;
@@ -149,19 +167,17 @@ export class Downloader {
 
         tailLog = (tailLog + '\n' + trimmed).slice(-8000);
 
-        // Hanya baris progres streaming (ada "of ... at ..."), abaikan baris ringkasan akhir
-        const pctMatch = trimmed.match(/^\[download\]\s+([\d.]+)%\s+of\s+[\d.]+\s*\w+\s+at\s+/);
-        if (pctMatch) {
-          const rawPct = parseFloat(pctMatch[1]);
+        const progress = parseYtDlpProgress(trimmed);
+        if (progress) {
+          const rawPct = progress.percent;
           if (rawPct < 50) sawCompleteForPart = false;
           if (rawPct >= 99.9 && !sawCompleteForPart) {
             sawCompleteForPart = true;
             if (partsDone < totalParts - 1) partsDone += 1;
           }
-          const speedMatch = trimmed.match(/at\s+([\d.]+\s*\w+\/s)/);
           const overall = Math.round(((partsDone + rawPct / 100) / totalParts) * 100);
-          const message = speedMatch
-            ? `Mengunduh... (${speedMatch[1].replace(/\s+/g, '')})`
+          const message = progress.speed
+            ? `Mengunduh... (${progress.speed})`
             : 'Mengunduh video...';
           reportProgress(Math.min(99, Math.max(1, overall)), message);
           return;
@@ -198,7 +214,15 @@ export class Downloader {
       });
 
       proc.stderr.on('data', (data) => {
-        stderr += data.toString();
+        const text = data.toString();
+        stderr += text;
+        // Fallback: beberapa versi yt-dlp mengarahkan progress ke stderr
+        stderrLineBuffer += text;
+        const parts = stderrLineBuffer.split(/\r\n|\r|\n/);
+        stderrLineBuffer = parts.pop();
+        for (const line of parts) {
+          if (parseYtDlpProgress(line)) handleLine(line);
+        }
       });
 
       proc.on('error', (err) => {
@@ -212,6 +236,8 @@ export class Downloader {
         if (settled) return;
         settled = true;
         flushLines(true);
+        if (stderrLineBuffer && parseYtDlpProgress(stderrLineBuffer)) handleLine(stderrLineBuffer);
+        stderrLineBuffer = '';
 
         if (code !== 0) {
           const rawError = stderr || tailLog || 'Unknown error';

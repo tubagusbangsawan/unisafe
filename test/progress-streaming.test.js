@@ -4,7 +4,7 @@ import http from 'node:http';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Downloader } from '../src/core/downloader.js';
+import { Downloader, parseYtDlpProgress } from '../src/core/downloader.js';
 import { config } from '../src/config.js';
 
 test('progres yt-dlp mengalir bertahap dan tidak menampilkan pesan internal backend', async () => {
@@ -60,6 +60,19 @@ test('progres yt-dlp mengalir bertahap dan tidak menampilkan pesan internal back
     server.close();
     rmSync(outDir, { recursive: true, force: true });
   }
+});
+
+test('parser progres yt-dlp membaca estimasi "~" dan mengabaikan baris ringkasan', () => {
+  assert.deepEqual(parseYtDlpProgress('[download]  12.3% of    ~10.00MiB at  Unknown B/s ETA Unknown'), {
+    percent: 12.3,
+    speed: null,
+  });
+  assert.deepEqual(parseYtDlpProgress('[download]  66.4% of    3.36MiB at    2.33MiB/s ETA 00:00'), {
+    percent: 66.4,
+    speed: '2.33MiB/s',
+  });
+  assert.equal(parseYtDlpProgress('[download] 100% of    3.36MiB in 00:00:02 at 1.35MiB/s'), null);
+  assert.equal(parseYtDlpProgress('[Merger] Merging formats into "video.mp4"'), null);
 });
 
 test('versi aplikasi v3.0.0 konsisten', () => {
