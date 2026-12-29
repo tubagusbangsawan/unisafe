@@ -10,12 +10,19 @@ export class Downloader {
   constructor(ytDlpPath = config.paths.ytDlp, ytDlpArgs = config.paths.ytDlpArgs || []) {
     this.ytDlpPath = ytDlpPath;
     this.ytDlpArgs = ytDlpArgs;
+    // Python men-buffer stdout saat keluarannya berupa pipe, sehingga baris
+    // progress yt-dlp baru keluar semua di akhir unduhan. Paksa unbuffered.
+    this.spawnEnv = { ...process.env, PYTHONUNBUFFERED: '1' };
   }
 
   /**
    * Build full command args
    */
   buildFullArgs(args) {
+    // python3 -u memastikan tiap baris progress langsung dikirim, bukan ditahan
+    if (this.ytDlpPath === 'python3' || this.ytDlpPath.endsWith('/python3')) {
+      return ['-u', ...this.ytDlpArgs, ...args];
+    }
     return [...this.ytDlpArgs, ...args];
   }
 
@@ -37,6 +44,7 @@ export class Downloader {
 
       const process = spawn(this.ytDlpPath, this.buildFullArgs(args), {
         stdio: ['ignore', 'pipe', 'pipe'],
+        env: this.spawnEnv,
       });
 
       let stdout = '';
@@ -111,6 +119,7 @@ export class Downloader {
 
       const proc = spawn(this.ytDlpPath, this.buildFullArgs(ytDlpArgs), {
         stdio: ['ignore', 'pipe', 'pipe'],
+        env: this.spawnEnv,
         signal,
       });
 
@@ -140,8 +149,8 @@ export class Downloader {
 
         tailLog = (tailLog + '\n' + trimmed).slice(-8000);
 
-        // Setelah satu stream selesai (100%) dan stream berikutnya mulai, hitung bagiannya
-        const pctMatch = trimmed.match(/\[download\]\s+([\d.]+)%/);
+        // Hanya baris progres streaming (ada "of ... at ..."), abaikan baris ringkasan akhir
+        const pctMatch = trimmed.match(/^\[download\]\s+([\d.]+)%\s+of\s+[\d.]+\s*\w+\s+at\s+/);
         if (pctMatch) {
           const rawPct = parseFloat(pctMatch[1]);
           if (rawPct < 50) sawCompleteForPart = false;
@@ -154,7 +163,7 @@ export class Downloader {
           const message = speedMatch
             ? `Mengunduh... (${speedMatch[1].replace(/\s+/g, '')})`
             : 'Mengunduh video...';
-          reportProgress(Math.max(1, overall), message);
+          reportProgress(Math.min(99, Math.max(1, overall)), message);
           return;
         }
 
@@ -230,7 +239,9 @@ export class Downloader {
 
           if (pool.length > 0) {
             const latest = pool[0];
-            if (onProgress) onProgress(100, 'Mengirim file ke browser...');
+            // Pengiriman file ke browser adalah proses internal backend, bukan status UI
+            console.log(`[Downloader] File siap: ${latest.name} (${latest.stats.size} bytes)`);
+            if (onProgress) onProgress(100, 'Unduhan selesai');
             resolve({
               filename: latest.name,
               filepath: latest.filepath,
@@ -252,7 +263,7 @@ export class Downloader {
    */
   async checkAvailable() {
     return new Promise((resolve) => {
-      const process = spawn(this.ytDlpPath, this.buildFullArgs(['--version']));
+      const process = spawn(this.ytDlpPath, this.buildFullArgs(['--version']), { env: this.spawnEnv });
       process.on('close', (code) => {
         resolve(code === 0);
       });
@@ -268,7 +279,7 @@ export class Downloader {
    */
   async getVersion() {
     return new Promise((resolve, reject) => {
-      const process = spawn(this.ytDlpPath, this.buildFullArgs(['--version']));
+      const process = spawn(this.ytDlpPath, this.buildFullArgs(['--version']), { env: this.spawnEnv });
       let output = '';
 
       process.stdout.on('data', (data) => {

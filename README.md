@@ -1,8 +1,13 @@
-# Universal Downloader — v2.0
+# Universal Downloader — v3.0
 
 Platform downloader universal untuk YouTube, TikTok, Instagram, Facebook, X. Arsitektur modular, UI minimalis, support subtitle & thumbnail.
 
-## Status: v2.0 Siap Produksi ✓
+## Status: v3.0 Siap Produksi ✓
+
+### Perubahan v3.0
+- **Progres unduhan tampil nyata:** output `yt-dlp` dijalankan tanpa buffer (`python3 -u` + `PYTHONUNBUFFERED=1`), persen naik bertahap dari server ke UI, polling lebih cepat, dan bar bergerak halus.
+- **Pesan backend disembunyikan:** status internal seperti pengiriman file ke browser tidak lagi muncul di layar pengguna.
+- **Versi terlihat:** footer menampilkan `v3.0` dan `/api/health` mengembalikan `version`.
 
 **Fitur Utama:**
 - 5 Platform: YouTube, TikTok, Instagram, Facebook, X

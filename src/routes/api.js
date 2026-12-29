@@ -1,6 +1,7 @@
 import express from 'express';
 import { platformRegistry } from '../platforms/index.js';
 import { errorToJSON } from '../core/errors.js';
+import { config } from '../config.js';
 
 const router = express.Router();
 
@@ -11,6 +12,7 @@ const router = express.Router();
 router.get('/health', (req, res) => {
   res.json({
     status: 'ok',
+    version: config.version,
     timestamp: new Date().toISOString(),
   });
 });

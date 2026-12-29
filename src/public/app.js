@@ -9,6 +9,9 @@ let detectedPlatform = null;
 let selectedPlatformManually = null;
 let isDownloading = false;
 let activePollId = 0;
+let displayedProgress = 0;
+let targetProgress = 0;
+let progressFrame = null;
 
 // Platform colors (monochrome variants)
 const platformColors = {
@@ -63,13 +66,60 @@ function showSection(section) {
   if (section) section.classList.remove('hidden');
 }
 
+function isBackendOnlyMessage(message) {
+  // Pesan internal server (pengiriman file, path, log yt-dlp) tidak untuk user
+  return /mengirim file|ke browser|backend|\[download\]|usage:|no such option|yt-dlp exited|yt-dlp|python3|\.py\b|error:/i.test(String(message || ''));
+}
+
 function cleanDisplayMessage(message) {
   const text = String(message || '');
   // Jangan pernah tampilkan dump command / usage yt-dlp ke user
-  if (/usage:|no such option|yt-dlp exited|\[download\]/i.test(text)) {
+  if (isBackendOnlyMessage(text)) {
     return 'Gagal mengunduh video. Coba format lain atau ulangi beberapa saat lagi.';
   }
   return text || 'Terjadi kesalahan. Coba lagi.';
+}
+
+function cleanProgressMessage(message) {
+  const text = String(message || '');
+  if (isBackendOnlyMessage(text)) {
+    return 'Mengunduh video...';
+  }
+  return text || 'Mengunduh video...';
+}
+
+// Gerakkan bar menuju persen asli dari server secara halus, tanpa mengarang angka
+function renderProgress(pct, allowComplete = false) {
+  const value = Math.min(allowComplete ? 100 : 99, Math.max(0, pct));
+  progressFill.style.width = `${value}%`;
+  progressPercent.textContent = `${Math.round(value)}%`;
+}
+
+function animateProgress() {
+  if (displayedProgress < targetProgress) {
+    const gap = targetProgress - displayedProgress;
+    displayedProgress = Math.min(targetProgress, displayedProgress + Math.max(0.6, gap * 0.14));
+    renderProgress(displayedProgress);
+    progressFrame = requestAnimationFrame(animateProgress);
+  } else {
+    renderProgress(targetProgress);
+    progressFrame = null;
+  }
+}
+
+function setProgressTarget(pct, message) {
+  targetProgress = Math.min(99, Math.max(0, Number(pct) || 0));
+  if (message) progressMessage.textContent = cleanProgressMessage(message);
+  if (progressFrame === null) progressFrame = requestAnimationFrame(animateProgress);
+}
+
+function resetProgress() {
+  if (progressFrame !== null) cancelAnimationFrame(progressFrame);
+  progressFrame = null;
+  displayedProgress = 0;
+  targetProgress = 0;
+  progressFill.style.width = '0%';
+  progressPercent.textContent = '0%';
 }
 
 function showError(message, target = urlError) {
@@ -320,9 +370,8 @@ downloadBtn.addEventListener('click', async () => {
 
     // Show progress
     showSection(progressSection);
-    progressMessage.textContent = 'Menghubungkan ke platform...';
-    progressFill.style.width = '1%';
-    progressPercent.textContent = '0%';
+    resetProgress();
+    setProgressTarget(1, 'Menghubungkan ke platform...');
     progressFill.classList.add('active');
 
     // Poll for progress
@@ -346,7 +395,7 @@ function saveCompletedFile(jobId) {
 }
 
 // Poll progress
-async function pollProgress(jobId, maxAttempts = 1200) {
+async function pollProgress(jobId, maxAttempts = 4800) {
   const pollId = ++activePollId;
   let attempts = 0;
   let lastShown = 0;
@@ -359,11 +408,14 @@ async function pollProgress(jobId, maxAttempts = 1200) {
 
       const pct = Math.max(lastShown, Math.round(result.progress || 0));
       lastShown = pct;
-      progressFill.style.width = `${pct}%`;
-      progressPercent.textContent = `${pct}%`;
-      progressMessage.textContent = cleanDisplayMessage(result.message || 'Mengunduh...');
+      setProgressTarget(pct, result.message);
 
       if (result.status === 'completed') {
+        if (progressFrame !== null) cancelAnimationFrame(progressFrame);
+        progressFrame = null;
+        displayedProgress = 100;
+        targetProgress = 100;
+        renderProgress(100, true);
         progressFill.classList.remove('active');
         resetDownloadUI();
         showSection(successSection);
@@ -374,6 +426,7 @@ async function pollProgress(jobId, maxAttempts = 1200) {
       }
 
       if (result.status === 'failed') {
+        resetProgress();
         progressFill.classList.remove('active');
         resetDownloadUI();
         errorTitle.textContent = 'Unduhan Gagal';
@@ -383,6 +436,7 @@ async function pollProgress(jobId, maxAttempts = 1200) {
       }
 
       if (result.status === 'cancelled') {
+        resetProgress();
         progressFill.classList.remove('active');
         resetDownloadUI();
         errorTitle.textContent = 'Unduhan Dibatalkan';
@@ -391,8 +445,8 @@ async function pollProgress(jobId, maxAttempts = 1200) {
         return;
       }
 
-      // Still downloading, wait and retry
-      await new Promise(resolve => setTimeout(resolve, 600));
+      // Still downloading, wait and retry (cepat agar tiap kenaikan persen terlihat)
+      await new Promise(resolve => setTimeout(resolve, 250));
       attempts++;
     } catch (error) {
       if (pollId !== activePollId) return;
@@ -405,6 +459,7 @@ async function pollProgress(jobId, maxAttempts = 1200) {
   if (pollId !== activePollId) return;
 
   // Timeout
+  resetProgress();
   progressFill.classList.remove('active');
   resetDownloadUI();
   errorTitle.textContent = 'Waktu Unduhan Habis';
@@ -424,6 +479,7 @@ function cancelDownload() {
 // Cancel button
 cancelBtn.addEventListener('click', () => {
   cancelDownload();
+  resetProgress();
   progressFill.classList.remove('active');
   resetDownloadUI();
   showSection(metadataSection);

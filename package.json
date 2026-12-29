@@ -1,6 +1,6 @@
 {
   "name": "universal-downloader",
-  "version": "0.2.0",
+  "version": "3.0.0",
   "type": "module",
   "description": "Platform downloader universal untuk YouTube, TikTok, Instagram, Facebook, X",
   "main": "src/server.js",
