@@ -1,0 +1,9 @@
+run = "npm start"
+modules = ["nodejs-18"]
+
+[nix]
+channel = "unstable"
+
+[env]
+PORT = "3000"
+NODE_ENV = "production"
