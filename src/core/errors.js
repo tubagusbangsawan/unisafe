@@ -62,6 +62,9 @@ export function toFriendlyMessage(raw = '', platform = '') {
   if (msg.includes('no such option') || msg.includes('usage:') || msg.includes('syntax error')) {
     return 'Pengaturan format tidak sesuai. Silakan pilih format lain.';
   }
+  if (msg.includes('unable to extract') || msg.includes('extraction failed') || msg.includes('unable to download webpage')) {
+    return 'Gagal mengambil data video dari platform. Biasanya sementara, coba ulangi sekali lagi.';
+  }
   if (msg.includes('private') || msg.includes('login_required') || msg.includes('account suspended')) {
     return 'Konten ini privat atau akunnya dibatasi, jadi tidak bisa diunduh.';
   }
@@ -72,12 +75,9 @@ export function toFriendlyMessage(raw = '', platform = '') {
       msg.includes('does not exist') || msg.includes('deleted') || msg.includes('404')) {
     return 'Video tidak ditemukan atau sudah dihapus oleh pengunggah.';
   }
-  if (msg.includes('sign in to confirm') || msg.includes('confirm you') || msg.includes('login') ||
-      msg.includes('cookies') || msg.includes('bot')) {
+  if (msg.includes('sign in to confirm') || msg.includes('confirm your age') || msg.includes('login required') ||
+      msg.includes('log in to') || msg.includes('cookies-from-browser') || msg.includes('use cookies')) {
     return 'Platform sedang meminta verifikasi keamanan. Coba lagi nanti atau pilih video lain.';
-  }
-  if (msg.includes('unable to extract') || msg.includes('extraction failed') || msg.includes('unable to download webpage')) {
-    return 'Gagal mengambil data video dari platform. Biasanya sementara, coba ulangi sekali lagi.';
   }
   if (msg.includes('timed out') || msg.includes('timeout') || msg.includes('connection') ||
       msg.includes('network') || msg.includes('temporarily unavailable') || msg.includes('503') || msg.includes('502')) {

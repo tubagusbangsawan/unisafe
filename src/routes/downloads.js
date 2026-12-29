@@ -138,7 +138,7 @@ router.post('/downloads', express.json(), async (req, res) => {
             console.error(`[Download] Job ${job.id} attempt ${attempt}/${maxAttempts} failed:`, (error.details?.raw || error.message || '').slice(-600));
             const msg = String(error.message || '').toLowerCase();
             const transient = msg.includes('gagal mengambil data') || msg.includes('koneksi') ||
-              msg.includes('batasi') || msg.includes('membatasi') || msg.includes('dibatasi');
+              msg.includes('dibatasi sementara');
             if (!transient || attempt === maxAttempts) break;
             job.updateProgress(0, `Koneksi platform terganggu, mencoba lagi (${attempt}/${maxAttempts - 1})...`);
             await new Promise(r => setTimeout(r, 2000));
