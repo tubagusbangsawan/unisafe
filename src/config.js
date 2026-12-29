@@ -28,7 +28,8 @@ export const config = {
   paths: {
     temp: './tmp/downloads',
     bin: './bin',
-    ytDlp: './bin/yt-dlp',
+    ytDlp: 'python3', // Will use python3 -m yt_dlp
+    ytDlpArgs: ['-m', 'yt_dlp'],
   },
 
   // Metadata

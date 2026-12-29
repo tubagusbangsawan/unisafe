@@ -1,9 +1,9 @@
-run = "npm install && npm start"
+run = "npm install && python3 -m pip install yt-dlp --quiet && npm start"
 modules = ["nodejs-18"]
 
 [nix]
 channel = "unstable"
-packages = ["ffmpeg", "python311"]
+packages = ["ffmpeg", "python311", "python311Packages.pip"]
 
 [env]
 PORT = "3000"

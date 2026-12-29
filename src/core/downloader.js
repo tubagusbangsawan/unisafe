@@ -5,8 +5,16 @@ import { config } from '../config.js';
 import { DownloadError } from './errors.js';
 
 export class Downloader {
-  constructor(ytDlpPath = config.paths.ytDlp) {
+  constructor(ytDlpPath = config.paths.ytDlp, ytDlpArgs = config.paths.ytDlpArgs || []) {
     this.ytDlpPath = ytDlpPath;
+    this.ytDlpArgs = ytDlpArgs;
+  }
+
+  /**
+   * Build full command args
+   */
+  buildFullArgs(args) {
+    return [...this.ytDlpArgs, ...args];
   }
 
   /**
@@ -25,7 +33,7 @@ export class Downloader {
 
       console.log(`[Downloader] Extracting metadata for: ${url}`);
 
-      const process = spawn(this.ytDlpPath, args, {
+      const process = spawn(this.ytDlpPath, this.buildFullArgs(args), {
         stdio: ['ignore', 'pipe', 'pipe'],
       });
 
@@ -95,7 +103,7 @@ export class Downloader {
 
       console.log(`[Downloader] Starting download with args:`, ytDlpArgs);
 
-      const process = spawn(this.ytDlpPath, ytDlpArgs, {
+      const process = spawn(this.ytDlpPath, this.buildFullArgs(ytDlpArgs), {
         stdio: ['ignore', 'pipe', 'pipe'],
         signal,
       });
@@ -168,7 +176,7 @@ export class Downloader {
    */
   async checkAvailable() {
     return new Promise((resolve) => {
-      const process = spawn(this.ytDlpPath, ['--version']);
+      const process = spawn(this.ytDlpPath, this.buildFullArgs(['--version']));
       process.on('close', (code) => {
         resolve(code === 0);
       });
@@ -184,7 +192,7 @@ export class Downloader {
    */
   async getVersion() {
     return new Promise((resolve, reject) => {
-      const process = spawn(this.ytDlpPath, ['--version']);
+      const process = spawn(this.ytDlpPath, this.buildFullArgs(['--version']));
       let output = '';
 
       process.stdout.on('data', (data) => {
