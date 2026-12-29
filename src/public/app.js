@@ -48,6 +48,7 @@ const cancelBtn = document.getElementById('cancelBtn');
 
 const successSection = document.getElementById('successSection');
 const successFilename = document.getElementById('successFilename');
+const saveFileBtn = document.getElementById('saveFileBtn');
 const downloadAgainBtn = document.getElementById('downloadAgainBtn');
 
 const errorSection = document.getElementById('errorSection');
@@ -310,6 +311,16 @@ downloadBtn.addEventListener('click', async () => {
   }
 });
 
+// Trigger browser download of the finished file
+function saveCompletedFile(jobId) {
+  const link = document.createElement('a');
+  link.href = `${API_BASE}/downloads/${encodeURIComponent(jobId)}/file`;
+  link.download = '';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+}
+
 // Poll progress
 async function pollProgress(jobId, maxAttempts = 600) {
   let attempts = 0;
@@ -330,7 +341,9 @@ async function pollProgress(jobId, maxAttempts = 600) {
         document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('downloading'));
         showSection(successSection);
         successFilename.textContent = result.filename || 'Download berhasil';
+        saveFileBtn.onclick = () => saveCompletedFile(jobId);
         isDownloading = false;
+        saveCompletedFile(jobId);
         return;
       }
 

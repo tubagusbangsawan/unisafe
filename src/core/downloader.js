@@ -142,22 +142,28 @@ export class Downloader {
           const errorMsg = stderr || stdout || 'Unknown error';
           reject(new DownloadError(`yt-dlp exited with code ${code}: ${errorMsg}`));
         } else {
-          // Find downloaded file
+          // Find most recently written downloaded file
           if (outputPath && existsSync(outputPath)) {
-            const files = readdirSync(outputPath);
+            const files = readdirSync(outputPath)
+              .map(name => {
+                const filepath = join(outputPath, name);
+                const stats = statSync(filepath);
+                return { name, filepath, stats };
+              })
+              .filter(entry => entry.stats.isFile() && !entry.name.endsWith('.part') && !entry.name.endsWith('.ytdl'))
+              .sort((a, b) => b.stats.mtimeMs - a.stats.mtimeMs);
+
             if (files.length > 0) {
-              const latestFile = files[files.length - 1];
-              const filepath = join(outputPath, latestFile);
-              const stats = statSync(filepath);
-              
+              const latest = files[0];
+
               if (onProgress) {
                 onProgress(100, 'Download complete');
               }
 
               resolve({
-                filename: latestFile,
-                filepath: filepath,
-                filesize: stats.size,
+                filename: latest.name,
+                filepath: latest.filepath,
+                filesize: latest.stats.size,
               });
             } else {
               reject(new DownloadError('No file found after download'));

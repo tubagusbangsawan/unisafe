@@ -542,6 +542,10 @@ main {
 
 .success-actions {
   margin-top: 24px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
 }
 
 /* Error section */

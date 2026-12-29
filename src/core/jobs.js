@@ -11,6 +11,7 @@ export class Job {
     this.progress = 0; // 0-100
     this.message = '';
     this.filename = null;
+    this.filepath = null;
     this.filesize = null;
     this.error = null;
     this.startedAt = Date.now();
@@ -27,10 +28,11 @@ export class Job {
     this.status = 'downloading';
   }
 
-  markCompleted(filename, filesize) {
+  markCompleted(filename, filesize, filepath = null) {
     this.status = 'completed';
     this.progress = 100;
     this.filename = filename;
+    this.filepath = filepath;
     this.filesize = filesize;
     this.completedAt = Date.now();
   }

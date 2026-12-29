@@ -1,7 +1,11 @@
 import express from 'express';
+import { createReadStream, existsSync } from 'fs';
+import { basename, extname, resolve, sep } from 'path';
 import { platformRegistry } from '../platforms/index.js';
 import { Downloader } from '../core/downloader.js';
 import { errorToJSON } from '../core/errors.js';
+
+const DOWNLOAD_DIR = resolve('./tmp/downloads');
 
 const router = express.Router();
 const downloader = new Downloader();
@@ -113,7 +117,7 @@ router.post('/downloads', express.json(), async (req, res) => {
           },
         });
 
-        job.markCompleted(result.filename, result.filesize);
+        job.markCompleted(result.filename, result.filesize, result.filepath);
       } catch (error) {
         const parsedError = adapter.parseDownloadError(error.message || error.toString());
         job.markFailed(parsedError);
@@ -149,6 +153,64 @@ router.get('/downloads/:id', (req, res) => {
     const errorResponse = errorToJSON(error);
     res.status(errorResponse.statusCode || 400).json(errorResponse);
   }
+});
+
+/**
+ * GET /api/downloads/:id/file
+ * Send the completed file to the browser as an attachment
+ */
+router.get('/downloads/:id/file', (req, res) => {
+  const jobManager = req.app.get('jobManager');
+  const job = jobManager.getJob(req.params.id);
+
+  if (!job) {
+    return res.status(404).json({ error: 'NOT_FOUND', message: 'Job not found' });
+  }
+  if (job.status !== 'completed') {
+    return res.status(400).json({ error: 'INVALID_STATE', message: 'Download is not complete' });
+  }
+
+  const filename = basename(job.filepath || job.filename || '');
+  if (!filename || filename === '.' || filename === '..') {
+    return res.status(404).json({ error: 'NOT_FOUND', message: 'File not found' });
+  }
+
+  const filepath = resolve(DOWNLOAD_DIR, filename);
+  if (!filepath.startsWith(DOWNLOAD_DIR + sep) || !existsSync(filepath)) {
+    return res.status(404).json({ error: 'NOT_FOUND', message: 'File not found' });
+  }
+
+  const asciiName = filename.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_');
+  const encodedName = encodeURIComponent(filename);
+  const ext = extname(filename).toLowerCase();
+  const contentType = {
+    '.mp4': 'video/mp4',
+    '.mkv': 'video/x-matroska',
+    '.webm': 'video/webm',
+    '.mov': 'video/quicktime',
+    '.mp3': 'audio/mpeg',
+    '.m4a': 'audio/mp4',
+    '.wav': 'audio/wav',
+    '.aac': 'audio/aac',
+    '.vtt': 'text/vtt',
+    '.srt': 'application/x-subrip',
+    '.jpg': 'image/jpeg',
+    '.png': 'image/png',
+  }[ext] || 'application/octet-stream';
+
+  res.setHeader('Content-Type', contentType);
+  res.setHeader('Content-Disposition', `attachment; filename="${asciiName}"; filename*=UTF-8''${encodedName}`);
+  res.setHeader('Cache-Control', 'private, no-store');
+
+  const stream = createReadStream(filepath);
+  stream.on('error', () => {
+    if (!res.headersSent) {
+      res.status(500).json({ error: 'FILE_ERROR', message: 'Failed to read file' });
+    } else {
+      res.destroy();
+    }
+  });
+  stream.pipe(res);
 });
 
 /**
