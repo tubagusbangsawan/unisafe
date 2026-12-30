@@ -17,11 +17,23 @@
   --color-gray-600: #333333;
   --color-gray-900: #1a1a1a;
 
+  /* Semantic colors */
+  --color-bg: #ffffff;
+  --color-text: #000000;
+  --color-text-secondary: #666666;
+
   /* Blue accent (limited) */
   --color-accent: #0066ff;
   --color-accent-hover: #0052cc;
   --color-accent-light: #e6f0ff;
   --color-accent-text: #0044cc;
+
+  /* Core tokens (previously undefined, now defined) */
+  --color-bg: #ffffff;
+  --color-text: #000000;
+  --color-text-secondary: #666666;
+  --color-border: rgba(0, 0, 0, 0.1);
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 
   /* Core tokens */
   --color-bg: #ffffff;
