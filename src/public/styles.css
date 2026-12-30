@@ -28,20 +28,6 @@
   --color-accent-light: #e6f0ff;
   --color-accent-text: #0044cc;
 
-  /* Core tokens (previously undefined, now defined) */
-  --color-bg: #ffffff;
-  --color-text: #000000;
-  --color-text-secondary: #666666;
-  --color-border: rgba(0, 0, 0, 0.1);
-  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-
-  /* Core tokens */
-  --color-bg: #ffffff;
-  --color-text: #000000;
-  --color-text-secondary: #666666;
-  --color-border: rgba(0, 0, 0, 0.1);
-  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-
   /* Border */
   --border-color: rgba(0, 0, 0, 0.1);
   --border-color-hover: rgba(0, 0, 0, 0.2);
