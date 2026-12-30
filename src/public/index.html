@@ -20,6 +20,7 @@
   <a href="#" class="nav-link" data-section="privacy">Privacy</a>
   <a href="#" class="nav-link" data-section="terms">Terms</a>
   <a href="#" class="nav-link" data-section="contact">Contact</a>
+  <a href="#" class="nav-link" data-section="tools">Tools</a>
   <a href="#" class="nav-link" data-section="download-tools">Download Tools</a>
   </div>
   </div>
@@ -146,6 +147,40 @@
   <p>Ada pertanyaan atau masalah? Hubungi kami melalui:</p>
   <p style="margin-top: 16px;">Email: <a href="mailto:contact@unisafe.dev">contact@unisafe.dev</a></p>
   <p>GitHub: <a href="https://github.com/tubagusbangsawan/unisafe" target="_blank">github.com/tubagusbangsawan/unisafe</a></p>
+  </div>
+  </section>
+
+  <!-- Tools Catalog section -->
+  <section class="page-section hidden" id="page-tools">
+  <header>
+  <h2>Tools Catalog</h2>
+  <p>Jelajahi berbagai tools yang tersedia untuk kebutuhanmu.</p>
+  </header>
+
+  <div class="tools-catalog">
+  <!-- Search and filter bar -->
+  <div class="catalog-controls">
+  <input
+  type="text"
+  id="catalogSearch"
+  class="catalog-search-input"
+  placeholder="Search tools..."
+  autocomplete="off"
+  >
+  <select id="catalogCategory" class="catalog-filter-select">
+  <option value="">All Categories</option>
+  </select>
+  </div>
+
+  <!-- Tool cards grid -->
+  <div id="catalogGrid" class="catalog-grid">
+  <!-- Cards will be rendered by JavaScript -->
+  </div>
+
+  <!-- No results message -->
+  <div id="catalogNoResults" class="catalog-no-results hidden">
+  <p>No tools found matching your search.</p>
+  </div>
   </div>
   </section>
 

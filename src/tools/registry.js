@@ -1,4 +1,5 @@
 // src/tools/registry.js
+// Tool registry for the UNISAFE tool catalog
 
 export const TOOLS = [
   {
@@ -15,128 +16,79 @@ export const TOOLS = [
   view: null
   },
   {
-  id: 'tiktok-downloader',
-  slug: 'tiktok-downloader',
-  name: 'TikTok Downloader',
-  category: 'video',
-  description: 'Download TikTok videos without watermark.',
-  keywords: ['tiktok', 'video', 'download', 'short-form'],
+  id: 'text-converter',
+  slug: 'text-converter',
+  name: 'Text Converter',
+  category: 'text',
+  description: 'Convert text between formats (JSON, CSV, XML, Markdown).',
+  keywords: ['text', 'json', 'csv', 'xml', 'markdown', 'converter'],
   status: 'planned',
-  inputType: 'url',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'instagram-downloader',
-  slug: 'instagram-downloader',
-  name: 'Instagram Downloader',
-  category: 'image',
-  description: 'Download Instagram reels and photos.',
-  keywords: ['instagram', 'reels', 'photo', 'download'],
-  status: 'planned',
-  inputType: 'url',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'facebook-downloader',
-  slug: 'facebook-downloader',
-  name: 'Facebook Downloader',
-  category: 'video',
-  description: 'Download Facebook videos.',
-  keywords: ['facebook', 'video', 'download'],
-  status: 'planned',
-  inputType: 'url',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'twitter-downloader',
-  slug: 'twitter-downloader',
-  name: 'X (Twitter) Downloader',
-  category: 'video',
-  description: 'Download videos and GIFs from X/Twitter.',
-  keywords: ['twitter', 'x', 'video', 'gif', 'download'],
-  status: 'planned',
-  inputType: 'url',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'pdf-merger',
-  slug: 'pdf-merger',
-  name: 'PDF Merger',
-  category: 'utility',
-  description: 'Merge multiple PDF files into one.',
-  keywords: ['pdf', 'merge', 'utility', 'document'],
-  status: 'planned',
-  inputType: 'file',
-  processingMode: 'server',
-  route: null,
-  view: null
+  inputType: 'text',
+  processingMode: 'browser',
+  route: '/tools/text-converter',
+  view: 'text-converter'
   },
   {
   id: 'image-compressor',
   slug: 'image-compressor',
   name: 'Image Compressor',
   category: 'image',
-  description: 'Compress images to reduce file size.',
-  keywords: ['image', 'compress', 'optimize', 'utility'],
+  description: 'Compress and optimize images for web and mobile.',
+  keywords: ['image', 'compress', 'optimize', 'webp', 'png', 'jpg'],
   status: 'planned',
   inputType: 'file',
   processingMode: 'browser',
-  route: null,
-  view: null
+  route: '/tools/image-compressor',
+  view: 'image-compressor'
   },
   {
-  id: 'text-converter',
-  slug: 'text-converter',
-  name: 'Text Converter',
-  category: 'text',
-  description: 'Convert text between formats (JSON, CSV, XML, etc.).',
-  keywords: ['text', 'convert', 'json', 'csv', 'xml'],
+  id: 'pdf-merger',
+  slug: 'pdf-merger',
+  name: 'PDF Merger',
+  category: 'utility',
+  description: 'Merge multiple PDF files into a single document.',
+  keywords: ['pdf', 'merge', 'combine', 'document'],
   status: 'planned',
-  inputType: 'text',
-  processingMode: 'browser',
-  route: null,
-  view: null
+  inputType: 'file',
+  processingMode: 'server',
+  route: '/tools/pdf-merger',
+  view: 'pdf-merger'
   },
   {
   id: 'calculator',
   slug: 'calculator',
   name: 'Calculator',
   category: 'utility',
-  description: 'Basic and scientific calculator.',
-  keywords: ['calculator', 'math', 'utility'],
+  description: 'A simple calculator for everyday math operations.',
+  keywords: ['calculator', 'math', 'compute', 'arithmetic'],
   status: 'planned',
   inputType: 'text',
   processingMode: 'browser',
-  route: null,
-  view: null
+  route: '/tools/calculator',
+  view: 'calculator'
   }
 ];
 
-export const CATEGORIES = [...new Set(TOOLS.map(t => t.category))];
+// Unique categories derived from TOOLS
+export const CATEGORIES = [...new Set(TOOLS.map(t => t.category))].sort();
 
 export function getStableTools() {
   return TOOLS.filter(t => t.status === 'stable');
 }
 
 export function searchTools(query) {
-  if (!query) return getStableTools();
-  const q = query.toLowerCase();
-  return getStableTools().filter(t =>
+  if (!query || !query.trim()) return getStableTools();
+  const q = query.trim().toLowerCase();
+  return getStableTools().filter(t => {
+  return (
   t.name.toLowerCase().includes(q) ||
   t.description.toLowerCase().includes(q) ||
   t.keywords.some(k => k.toLowerCase().includes(q))
   );
+  });
 }
 
 export function filterByCategory(category) {
-  if (!category) return getStableTools();
+  if (!category || category === 'all') return getStableTools();
   return getStableTools().filter(t => t.category === category);
 }
