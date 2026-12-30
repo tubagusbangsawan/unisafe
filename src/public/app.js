@@ -563,7 +563,7 @@ navLinks.forEach(link => {
 });
 
 // Hero / tool card CTAs that navigate to Download Tools
-document.querySelectorAll('[data-section="download-tools"]').forEach(el => {
+document.querySelectorAll('[data-page="download-tools"]').forEach(el => {
   el.addEventListener('click', (e) => {
     e.preventDefault();
     showPage('download-tools');
