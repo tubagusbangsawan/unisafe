@@ -13,6 +13,129 @@
   --radius: 4px;
 }
 
+/* Catalog controls (search + filter) */
+.catalog-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.catalog-search-input {
+  flex: 1;
+  min-width: 200px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+  background: var(--surface);
+  color: var(--primary-text);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.catalog-search-input:focus {
+  border-color: var(--accent);
+}
+
+.catalog-filter-select {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+  background: var(--surface);
+  color: var(--primary-text);
+  cursor: pointer;
+  min-width: 160px;
+}
+
+/* Catalog grid */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+/* Catalog card */
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.catalog-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+}
+
+.catalog-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.catalog-card-icon {
+  font-size: 1.5rem;
+}
+
+.catalog-card-badge {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.badge-stable {
+  background: #e8f0fe;
+  color: #1a73e8;
+}
+
+.badge-planned {
+  background: #f1f3f4;
+  color: #5f6368;
+}
+
+.catalog-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.catalog-card-category {
+  font-size: 0.75rem;
+  text-transform: capitalize;
+  color: var(--secondary-text);
+  background: var(--bg);
+  padding: 2px 8px;
+  border-radius: 3px;
+}
+
+.catalog-planned-text {
+  font-size: 0.8125rem;
+  color: var(--secondary-text);
+  font-style: italic;
+}
+
+/* No results */
+.catalog-no-results {
+  text-align: center;
+  padding: 48px 0;
+  color: var(--secondary-text);
+}
+
+.catalog-no-results p {
+  font-size: 1rem;
+}
+
 /* Page base */
 html {
   box-sizing: border-box;
