@@ -555,9 +555,9 @@ retryBtn.addEventListener('click', () => {
 navLinks.forEach(link => {
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    const sectionId = link.dataset.section;
-    if (sectionId) {
-      showPage(sectionId);
+    const pageId = link.dataset.page;
+    if (pageId) {
+      showPage(pageId);
     }
   });
 });
