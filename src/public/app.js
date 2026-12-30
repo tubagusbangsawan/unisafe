@@ -585,9 +585,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Tool card buttons navigate to Download Tools
   document.querySelectorAll('.tool-card-btn').forEach(btn => {
-  btn.addEventListener('click', (e) => {
-  e.preventDefault();
-  showPage('download-tools');
-  });
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      showPage('download-tools');
+    });
   });
 });
