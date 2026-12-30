@@ -1,7 +1,11 @@
-// src/tools/registry.js
-// Tool registry for the UNISAFE tool catalog
+/**
+ * Tool Registry — Phase 2
+ *
+ * A simple JSON-based registry of tools available in UNISAFE.
+ * Stable tools appear in the catalog; planned/beta tools are hidden.
+ */
 
-export const TOOLS = [
+const TOOLS = [
   {
   id: 'youtube-downloader',
   slug: 'youtube-downloader',
@@ -12,8 +16,9 @@ export const TOOLS = [
   status: 'stable',
   inputType: 'url',
   processingMode: 'server',
-  route: '#download-tools',
-  view: null
+  route: 'download-tools',
+  view: null,
+  icon: '▶️',
   },
   {
   id: 'text-converter',
@@ -21,25 +26,27 @@ export const TOOLS = [
   name: 'Text Converter',
   category: 'text',
   description: 'Convert text between formats (JSON, CSV, XML, Markdown).',
-  keywords: ['text', 'json', 'csv', 'xml', 'markdown', 'converter'],
+  keywords: ['text', 'converter', 'json', 'csv', 'xml', 'markdown'],
   status: 'planned',
   inputType: 'text',
   processingMode: 'browser',
-  route: '/tools/text-converter',
-  view: 'text-converter'
+  route: null,
+  view: null,
+  icon: '📝',
   },
   {
   id: 'image-compressor',
   slug: 'image-compressor',
   name: 'Image Compressor',
   category: 'image',
-  description: 'Compress and optimize images for web and mobile.',
+  description: 'Compress and optimize images for web use.',
   keywords: ['image', 'compress', 'optimize', 'webp', 'png', 'jpg'],
   status: 'planned',
   inputType: 'file',
   processingMode: 'browser',
-  route: '/tools/image-compressor',
-  view: 'image-compressor'
+  route: null,
+  view: null,
+  icon: '🖼️',
   },
   {
   id: 'pdf-merger',
@@ -51,44 +58,73 @@ export const TOOLS = [
   status: 'planned',
   inputType: 'file',
   processingMode: 'server',
-  route: '/tools/pdf-merger',
-  view: 'pdf-merger'
+  route: null,
+  view: null,
+  icon: '📄',
   },
   {
   id: 'calculator',
   slug: 'calculator',
   name: 'Calculator',
   category: 'utility',
-  description: 'A simple calculator for everyday math operations.',
-  keywords: ['calculator', 'math', 'compute', 'arithmetic'],
+  description: 'Basic and scientific calculator for everyday math.',
+  keywords: ['calculator', 'math', 'calculate', 'science'],
   status: 'planned',
   inputType: 'text',
   processingMode: 'browser',
-  route: '/tools/calculator',
-  view: 'calculator'
-  }
+  route: null,
+  view: null,
+  icon: '🔢',
+  },
 ];
 
-// Unique categories derived from TOOLS
-export const CATEGORIES = [...new Set(TOOLS.map(t => t.category))].sort();
+// Derive unique categories from tools
+const CATEGORIES = [...new Set(TOOLS.map((t) => t.category))].sort();
 
-export function getStableTools() {
-  return TOOLS.filter(t => t.status === 'stable');
+/**
+ * Return only stable tools (visible in the catalog).
+ */
+function getStableTools() {
+  return TOOLS.filter((t) => t.status === 'stable');
 }
 
-export function searchTools(query) {
+/**
+ * Search tools by query string (case-insensitive).
+ * Searches across name, description, and keywords.
+ */
+function searchTools(query) {
   if (!query || !query.trim()) return getStableTools();
-  const q = query.trim().toLowerCase();
-  return getStableTools().filter(t => {
-  return (
+  const q = query.toLowerCase().trim();
+  return getStableTools().filter(
+  (t) =>
   t.name.toLowerCase().includes(q) ||
   t.description.toLowerCase().includes(q) ||
-  t.keywords.some(k => k.toLowerCase().includes(q))
+  t.keywords.some((kw) => kw.toLowerCase().includes(q))
   );
-  });
 }
 
-export function filterByCategory(category) {
-  if (!category || category === 'all') return getStableTools();
-  return getStableTools().filter(t => t.category === category);
+/**
+ * Filter tools by category.
+ * Returns stable tools matching the given category.
+ */
+function filterByCategory(category) {
+  if (!category || category === '') return getStableTools();
+  return getStableTools().filter((t) => t.category === category);
 }
+
+/**
+ * Search and filter combined: apply category filter first, then search.
+ */
+function searchAndFilter(query, category) {
+  let tools = filterByCategory(category);
+  if (query && query.trim()) {
+  tools = searchTools(query);
+  // Re-apply category after search since searchTools already filters stable
+  if (category && category !== '') {
+  tools = tools.filter((t) => t.category === category);
+  }
+  }
+  return tools;
+}
+
+module.exports = { TOOLS, CATEGORIES, getStableTools, searchTools, filterByCategory, searchAndFilter };
