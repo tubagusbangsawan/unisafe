@@ -76,7 +76,7 @@ function showPage(pageId) {
   pageSections.forEach(s => s.classList.add('hidden'));
   navLinks.forEach(link => link.classList.remove('active'));
 
-  const target = document.getElementById('section-' + pageId);
+  const target = document.getElementById('page-' + pageId);
   if (target) {
     target.classList.remove('hidden');
   }
