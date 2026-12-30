@@ -1,28 +1,27 @@
-// src/tools/utils.js
+// src/tools/utils.js - Shared utilities
 
 export function validateFileName(name) {
-  if (!name || typeof name !== 'string') return 'file-unnamed';
+  if (!name || typeof name !== 'string') return 'download';
   // Remove path traversal characters
-  let sanitized = name.replace(/[\\/]/g, '_');
-  // Remove null bytes and control characters
-  sanitized = sanitized.replace(/[\x00-\x1f\x7f]/g, '');
+  let sanitized = name.replace(/[\\/\\:*?"<>|]/g, '_');
+  // Remove leading/trailing dots and spaces
+  sanitized = sanitized.replace(/^\.+|\.+$/g, '');
   // Limit length
   if (sanitized.length > 200) sanitized = sanitized.substring(0, 200);
-  return sanitized || 'file-unnamed';
+  return sanitized || 'download';
 }
 
 export function formatFileSize(bytes) {
   if (bytes === 0) return '0 B';
   const units = ['B', 'KB', 'MB', 'GB', 'TB'];
   const i = Math.floor(Math.log(bytes) / Math.log(1024));
-  const value = bytes / Math.pow(1024, i);
-  return `${value.toFixed(i > 0 ? 1 : 0)} ${units[i]}`;
+  return parseFloat((bytes / Math.pow(1024, i)).toFixed(2)) + ' ' + units[i];
 }
 
 export function debounce(fn, ms) {
   let timer;
-  return function(...args) {
+  return (...args) => {
   clearTimeout(timer);
-  timer = setTimeout(() => fn.apply(this, args), ms);
+  timer = setTimeout(() => fn(...args), ms);
   };
 }
