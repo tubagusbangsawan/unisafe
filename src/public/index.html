@@ -8,145 +8,264 @@
 </head>
 <body>
   <div class="container">
-
-    <!-- Header Hero Section -->
-    <header>
-      <h1>unisafe</h1>
-      <p class="subtitle">Download video dari berbagai platform</p>
-    </header>
+    <!-- Navigation -->
+    <nav class="nav">
+      <a href="#" class="nav-logo" data-section="home">unisafe</a>
+      <div class="nav-links">
+        <a href="#" class="nav-link active" data-section="home">Home</a>
+        <a href="#" class="nav-link" data-section="explore">Explore</a>
+        <a href="#" class="nav-link" data-section="categories">Categories</a>
+        <a href="#" class="nav-link" data-section="download-tools">Download Tools</a>
+        <a href="#" class="nav-link" data-section="about">About</a>
+        <a href="#" class="nav-link" data-section="privacy">Privacy</a>
+        <a href="#" class="nav-link" data-section="terms">Terms</a>
+        <a href="#" class="nav-link" data-section="contact">Contact</a>
+      </div>
+    </nav>
 
     <main>
-      <!-- Platform selection - Full width -->
-      <section class="platform-selector-section">
-        <h3>Pilih Platform</h3>
-        <div class="platform-buttons">
-          <button class="platform-btn" data-platform="youtube" title="YouTube">
-            <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-            </svg>
+      <!-- Home -->
+      <section class="page-section" id="section-home">
+        <div class="hero-section">
+          <h1 class="hero-title">unisafe</h1>
+          <p class="hero-subtitle">Download video dari berbagai platform dengan mudah dan cepat.</p>
+          <a href="#" class="btn btn-primary" data-section="download-tools">Mulai Unduh</a>
+        </div>
+      </section>
+
+      <!-- Explore -->
+      <section class="page-section" id="section-explore">
+        <header>
+          <h2>Explore</h2>
+          <p>Jelajahi tool unduhan yang tersedia untuk berbagai platform.</p>
+        </header>
+        <div class="tool-cards">
+          <div class="tool-card">
+            <div class="tool-card-title">YouTube Downloader</div>
+            <div class="tool-card-desc">Unduh video YouTube dalam berbagai kualitas dan format audio.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-title">TikTok Downloader</div>
+            <div class="tool-card-desc">Unduh video TikTok tanpa watermark.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-title">Instagram Downloader</div>
+            <div class="tool-card-desc">Unduh foto, video, dan reel dari Instagram.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-title">Facebook Downloader</div>
+            <div class="tool-card-desc">Unduh video dari Facebook dengan cepat.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-title">X (Twitter) Downloader</div>
+            <div class="tool-card-desc">Unduh video dan media dari X.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Categories -->
+      <section class="page-section" id="section-categories">
+        <header>
+          <h2>Kategori</h2>
+          <p>Pilih kategori untuk menemukan tool yang sesuai.</p>
+        </header>
+        <div class="tool-cards">
+          <div class="tool-card">
+            <div class="tool-card-title">Video</div>
+            <div class="tool-card-desc">Unduh video dari semua platform yang didukung.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-title">Audio</div>
+            <div class="tool-card-desc">Ekstrak audio dari video dalam format MP3.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-title">Thumbnail</div>
+            <div class="tool-card-desc">Unduh thumbnail video dalam kualitas asli.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+          <div class="tool-card">
+            <div class="tool-card-title">Subtitle</div>
+            <div class="tool-card-desc">Unduh file subtitle jika tersedia.</div>
+            <button class="tool-card-btn" data-section="download-tools">Buka</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Download Tools (existing downloader UI kept intact) -->
+      <section class="page-section" id="section-download-tools">
+        <!-- Platform selection - Full width -->
+        <section class="platform-selector-section">
+          <h3>Pilih Platform</h3>
+          <div class="platform-buttons">
+            <button class="platform-btn" data-platform="youtube" title="YouTube">
+              <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+            </button>
+            <button class="platform-btn" data-platform="tiktok" title="TikTok">
+              <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.68v9.26a2.85 2.85 0 0 1-2.54 2.93c-1.42 0-2.63-.9-2.63-2.4a2.65 2.65 0 0 1 2.26-2.65v-3.72a6.4 6.4 0 0 0-6.39 6.38 6.38 6.38 0 0 0 6.38 6.38 6.3 6.3 0 0 0 1.63-.22v-3.47a9.86 9.86 0 0 0 1.47.09c3.46 0 6.42-2.45 6.42-5.46 0-2.86-2.38-5.26-5.4-5.26z"/>
+              </svg>
+            </button>
+            <button class="platform-btn" data-platform="instagram" title="Instagram">
+              <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.756 0 8.331.012 7.052.07 2.696.272.273 2.69.07 7.052.012 8.331 0 8.756 0 12c0 3.244.011 3.668.07 4.948.202 4.358 2.621 6.78 6.982 6.98C8.331 23.988 8.756 24 12 24c3.244 0 3.668-.011 4.948-.07 4.354-.202 6.782-2.618 6.979-6.98.059-1.28.07-1.704.07-4.948 0-3.244-.011-3.668-.07-4.948-.196-4.373-2.627-6.78-6.979-6.98C15.668.012 15.244 0 12 0z"/>
+                <circle cx="12" cy="12" r="3.6"/>
+                <circle cx="18.406" cy="5.594" r="1.44"/>
+              </svg>
+            </button>
+            <button class="platform-btn" data-platform="facebook" title="Facebook">
+              <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+            </button>
+            <button class="platform-btn" data-platform="x" title="X">
+              <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.657l-5.07-6.614-5.848 6.614H2.42l7.723-8.835L1.254 2.25h6.554l4.882 6.467L18.244 2.25zM17.51 19.389h1.828L5.887 4.192H3.939L17.51 19.389z"/>
+              </svg>
+            </button>
+          </div>
+        </section>
+
+        <!-- Form input URL - Full width -->
+        <section class="input-section hidden" id="inputSection">
+          <form id="urlForm">
+            <div class="input-group">
+              <input 
+                type="text" 
+                id="urlInput" 
+                placeholder="Tempel URL video..." 
+                required
+                autocomplete="off"
+              >
+              <button type="submit" class="btn btn-primary">Deteksi</button>
+            </div>
+            <div id="urlError" class="error-message"></div>
+          </form>
+        </section>
+
+        <!-- Platform detected - Full width -->
+        <section id="platformSection" class="platform-section hidden">
+          <div class="platform-info">
+            <span id="platformName" class="platform-badge">YouTube</span>
+            <span id="platformStatus" class="status-badge">Terdeteksi</span>
+          </div>
+        </section>
+
+        <!-- Metadata dan format selection - Full width -->
+        <section id="metadataSection" class="metadata-section hidden">
+          <div class="metadata">
+            <div id="thumbnail" class="thumbnail"></div>
+            <div class="metadata-text">
+              <h3 id="videoTitle">Judul video</h3>
+              <p id="videoDuration" class="metadata-item">Durasi: —</p>
+              <p id="videoUploader" class="metadata-item">Channel: —</p>
+            </div>
+          </div>
+
+          <!-- Format selection -->
+          <div class="formats-section">
+            <h4>Pilih Format</h4>
+            <div id="formatsList" class="formats-list">
+              <!-- Format buttons akan di-generate oleh JavaScript -->
+            </div>
+            <div id="formatError" class="error-message"></div>
+
+            <!-- Extra options -->
+            <div class="extra-options">
+              <label class="checkbox-label">
+                <input type="checkbox" id="downloadSubtitle"> Unduh Subtitle (jika tersedia)
+              </label>
+              <label class="checkbox-label">
+                <input type="checkbox" id="downloadThumbnail"> Unduh Thumbnail
+              </label>
+            </div>
+          </div>
+
+          <!-- Download button -->
+          <button id="downloadBtn" class="btn btn-primary btn-large" style="display: none; max-width: 760px; margin: 24px auto 0;">
+            Unduh
           </button>
-          <button class="platform-btn" data-platform="tiktok" title="TikTok">
-            <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.68v9.26a2.85 2.85 0 0 1-2.54 2.93c-1.42 0-2.63-.9-2.63-2.4a2.65 2.65 0 0 1 2.26-2.65v-3.72a6.4 6.4 0 0 0-6.39 6.38 6.38 6.38 0 0 0 6.38 6.38 6.3 6.3 0 0 0 1.63-.22v-3.47a9.86 9.86 0 0 0 1.47.09c3.46 0 6.42-2.45 6.42-5.46 0-2.86-2.38-5.26-5.4-5.26z"/>
-            </svg>
-          </button>
-          <button class="platform-btn" data-platform="instagram" title="Instagram">
-            <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163C8.756 0 8.331.012 7.052.07 2.696.272.273 2.69.07 7.052.012 8.331 0 8.756 0 12c0 3.244.011 3.668.07 4.948.202 4.358 2.621 6.78 6.982 6.98C8.331 23.988 8.756 24 12 24c3.244 0 3.668-.011 4.948-.07 4.354-.202 6.782-2.618 6.979-6.98.059-1.28.07-1.704.07-4.948 0-3.244-.011-3.668-.07-4.948-.196-4.373-2.627-6.78-6.979-6.98C15.668.012 15.244 0 12 0z"/>
-              <circle cx="12" cy="12" r="3.6"/>
-              <circle cx="18.406" cy="5.594" r="1.44"/>
-            </svg>
-          </button>
-          <button class="platform-btn" data-platform="facebook" title="Facebook">
-            <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-            </svg>
-          </button>
-          <button class="platform-btn" data-platform="x" title="X">
-            <svg class="platform-icon" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24h-6.657l-5.07-6.614-5.848 6.614H2.42l7.723-8.835L1.254 2.25h6.554l4.882 6.467L18.244 2.25zM17.51 19.389h1.828L5.887 4.192H3.939L17.51 19.389z"/>
-            </svg>
-          </button>
-        </div>
+        </section>
+
+        <!-- Progress section - Full width -->
+        <section id="progressSection" class="progress-section hidden">
+          <div class="progress-info">
+            <p id="progressMessage">Mempersiapkan unduhan...</p>
+            <div class="progress-bar">
+              <div id="progressFill" class="progress-fill" style="width: 0%"></div>
+            </div>
+            <p id="progressPercent" class="progress-percent">0%</p>
+            <button id="cancelBtn" class="btn btn-secondary" style="margin-top: 24px;">Batalkan</button>
+          </div>
+        </section>
+
+        <!-- Success section - Full width -->
+        <section id="successSection" class="success-section hidden">
+          <div class="success-content">
+            <p class="success-icon">✓</p>
+            <h3>Unduhan Selesai</h3>
+            <p id="successFilename" class="success-filename"></p>
+            <div class="success-actions">
+              <button id="saveFileBtn" class="btn btn-primary">Simpan File</button>
+              <button id="downloadAgainBtn" class="btn btn-secondary">Unduh Video Lain</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Error section - Full width -->
+        <section id="errorSection" class="error-section hidden">
+          <div class="error-content">
+            <p class="error-icon">✕</p>
+            <h3 id="errorTitle">Unduhan Gagal</h3>
+            <p id="errorMessage"></p>
+            <div class="error-actions success-actions">
+              <button id="retryBtn" class="btn btn-primary">Coba Lagi</button>
+              <button id="changeUrlBtn" class="btn btn-secondary">Ganti Link</button>
+            </div>
+          </div>
+        </section>
       </section>
 
-      <!-- Form input URL - Full width -->
-      <section class="input-section hidden" id="inputSection">
-        <form id="urlForm">
-          <div class="input-group">
-            <input 
-              type="text" 
-              id="urlInput" 
-              placeholder="Tempel URL video..." 
-              required
-              autocomplete="off"
-            >
-            <button type="submit" class="btn btn-primary">Deteksi</button>
-          </div>
-          <div id="urlError" class="error-message"></div>
-        </form>
+      <!-- About -->
+      <section class="page-section" id="section-about">
+        <header>
+          <h2>Tentang unisafe</h2>
+        </header>
+        <p>unisafe adalah platform unduhan video yang dirancang dengan estetika monokrom minimalis dan aksen biru terbatas. Kami menyediakan tool untuk mengunduh video dari berbagai platform populer dengan cepat dan aman.</p>
+        <p>Versi saat ini: 3.0.0</p>
       </section>
 
-      <!-- Platform detected - Full width -->
-      <section id="platformSection" class="platform-section hidden">
-        <div class="platform-info">
-          <span id="platformName" class="platform-badge">YouTube</span>
-          <span id="platformStatus" class="status-badge">Terdeteksi</span>
-        </div>
+      <!-- Privacy -->
+      <section class="page-section" id="section-privacy">
+        <header>
+          <h2>Kebijakan Privasi</h2>
+        </header>
+        <p>unisafe tidak menyimpan data pribadi pengguna. URL yang Anda masukkan diproses untuk keperluan unduhan dan tidak disimpan secara permanen di server kami.</p>
       </section>
 
-      <!-- Metadata dan format selection - Full width -->
-      <section id="metadataSection" class="metadata-section hidden">
-        <div class="metadata">
-          <div id="thumbnail" class="thumbnail"></div>
-          <div class="metadata-text">
-            <h3 id="videoTitle">Judul video</h3>
-            <p id="videoDuration" class="metadata-item">Durasi: —</p>
-            <p id="videoUploader" class="metadata-item">Channel: —</p>
-          </div>
-        </div>
-
-        <!-- Format selection -->
-        <div class="formats-section">
-          <h4>Pilih Format</h4>
-          <div id="formatsList" class="formats-list">
-            <!-- Format buttons akan di-generate oleh JavaScript -->
-          </div>
-          <div id="formatError" class="error-message"></div>
-
-          <!-- Extra options -->
-          <div class="extra-options">
-            <label class="checkbox-label">
-              <input type="checkbox" id="downloadSubtitle"> Unduh Subtitle (jika tersedia)
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" id="downloadThumbnail"> Unduh Thumbnail
-            </label>
-          </div>
-        </div>
-
-        <!-- Download button -->
-        <button id="downloadBtn" class="btn btn-primary btn-large" style="display: none; max-width: 760px; margin: 24px auto 0;">
-          Unduh
-        </button>
+      <!-- Terms -->
+      <section class="page-section" id="section-terms">
+        <header>
+          <h2>Syarat dan Ketentuan</h2>
+        </header>
+        <p>Dengan menggunakan unisafe, Anda setuju untuk hanya mengunduh konten yang Anda miliki atau yang memiliki izin untuk diunduh. Penggunaan platform ini sepenuhnya atas tanggung jawab Anda sendiri.</p>
       </section>
 
-      <!-- Progress section - Full width -->
-      <section id="progressSection" class="progress-section hidden">
-        <div class="progress-info">
-          <p id="progressMessage">Mempersiapkan unduhan...</p>
-          <div class="progress-bar">
-            <div id="progressFill" class="progress-fill" style="width: 0%"></div>
-          </div>
-          <p id="progressPercent" class="progress-percent">0%</p>
-          <button id="cancelBtn" class="btn btn-secondary" style="margin-top: 24px;">Batalkan</button>
-        </div>
-      </section>
-
-      <!-- Success section - Full width -->
-      <section id="successSection" class="success-section hidden">
-        <div class="success-content">
-          <p class="success-icon">✓</p>
-          <h3>Unduhan Selesai</h3>
-          <p id="successFilename" class="success-filename"></p>
-          <div class="success-actions">
-            <button id="saveFileBtn" class="btn btn-primary">Simpan File</button>
-            <button id="downloadAgainBtn" class="btn btn-secondary">Unduh Video Lain</button>
-          </div>
-        </div>
-      </section>
-
-      <!-- Error section - Full width -->
-      <section id="errorSection" class="error-section hidden">
-        <div class="error-content">
-          <p class="error-icon">✕</p>
-          <h3 id="errorTitle">Unduhan Gagal</h3>
-          <p id="errorMessage"></p>
-          <div class="error-actions success-actions">
-            <button id="retryBtn" class="btn btn-primary">Coba Lagi</button>
-            <button id="changeUrlBtn" class="btn btn-secondary">Ganti Link</button>
-          </div>
-        </div>
+      <!-- Contact -->
+      <section class="page-section" id="section-contact">
+        <header>
+          <h2>Kontak</h2>
+        </header>
+        <p>Jika Anda memiliki pertanyaan atau masukan, silakan hubungi kami melalui repositori GitHub resmi kami.</p>
+        <p><a href="https://github.com/tubagusbangsawan/unisafe" target="_blank" style="color: var(--color-accent-text); text-decoration: underline;">GitHub Repository</a></p>
       </section>
     </main>
 
