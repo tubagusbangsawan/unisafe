@@ -3,7 +3,7 @@
 export function validateFileName(name) {
   if (!name || typeof name !== 'string') return 'download';
   // Remove path traversal characters
-  let sanitized = name.replace(/[\\/\\:*?"<>|]/g, '_');
+  let sanitized = name.replace(/[\\/:*?"<>|]/g, '_');
   // Remove leading/trailing dots and spaces
   sanitized = sanitized.replace(/^\.+|\.+$/g, '');
   // Limit length
