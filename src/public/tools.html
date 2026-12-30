@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>unisafe - Tool Catalog</title>
+  <link rel="stylesheet" href="/styles.css?v=3.0.0">
+</head>
+<body>
+
+  <!-- Sticky navigation bar -->
+  <nav class="site-nav">
+  <div class="nav-inner">
+  <a href="/" class="nav-logo">unisafe</a>
+  <div class="nav-links">
+  <a href="/" class="nav-link" data-section="home">Home</a>
+  <a href="#" class="nav-link active" data-section="explore">Explore</a>
+  <a href="#" class="nav-link" data-section="categories">Categories</a>
+  <a href="#" class="nav-link" data-section="about">About</a>
+  <a href="#" class="nav-link" data-section="privacy">Privacy</a>
+  <a href="#" class="nav-link" data-section="terms">Terms</a>
+  <a href="#" class="nav-link" data-section="contact">Contact</a>
+  <a href="#" class="nav-link" data-section="download-tools">Download Tools</a>
+  </div>
+  </div>
+  </nav>
+
+  <div class="container">
+
+  <main>
+
+  <!-- Tool Catalog section -->
+  <section class="page-section" id="page-tools">
+  <header>
+  <h1>Tool Catalog</h1>
+  <p class="subtitle">Browse and discover tools to enhance your workflow.</p>
+  </header>
+
+  <!-- Search and filter -->
+  <div class="catalog-controls">
+  <input
+  type="search"
+  id="catalogSearch"
+  placeholder="Search tools..."
+  class="catalog-search-input"
+  autocomplete="off"
+  >
+  <select id="catalogCategory" class="catalog-filter-select">
+  <option value="all">All Categories</option>
+  </select>
+  </div>
+
+  <!-- Tool cards grid -->
+  <div id="catalogGrid" class="catalog-grid">
+  <!-- Cards injected by JS -->
+  </div>
+
+  <!-- No results state -->
+  <div id="catalogNoResults" class="catalog-no-results hidden">
+  <p>No tools found matching your search.</p>
+  </div>
+  </section>
+
+  </main>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+  <p>© 2026 unisafe v3.0 • MIT License | <a href="https://github.com/tubagusbangsawan/unisafe" target="_blank" style="color: inherit; text-decoration: none;">GitHub</a></p>
+  </footer>
+
+  <script type="module" src="/tools.js?v=3.0.0"></script>
+</body>
+</html>
