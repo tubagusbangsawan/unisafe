@@ -555,7 +555,7 @@ retryBtn.addEventListener('click', () => {
 navLinks.forEach(link => {
   link.addEventListener('click', (e) => {
     e.preventDefault();
-    const pageId = link.dataset.page;
+    const pageId = link.dataset.section;
     if (pageId) {
       showPage(pageId);
     }
@@ -563,7 +563,7 @@ navLinks.forEach(link => {
 });
 
 // Hero / tool card CTAs that navigate to Download Tools
-document.querySelectorAll('[data-page="download-tools"]').forEach(el => {
+document.querySelectorAll('[data-section="download-tools"]').forEach(el => {
   el.addEventListener('click', (e) => {
     e.preventDefault();
     showPage('download-tools');
