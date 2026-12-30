@@ -66,7 +66,7 @@ const changeUrlBtn = document.getElementById('changeUrlBtn');
 
 // Helpers
 function showDownloaderSection(section) {
-  const downloadTools = document.getElementById('section-download-tools');
+  const downloadTools = document.getElementById('page-download-tools');
   downloadTools.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
   if (section) section.classList.remove('hidden');
 }
