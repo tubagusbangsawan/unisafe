@@ -66,8 +66,8 @@ const changeUrlBtn = document.getElementById('changeUrlBtn');
 
 // Helpers
 function showDownloaderSection(section) {
-  const downloadTools = document.getElementById('section-download-tools');
-  downloadTools.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+  const pageDownloadTools = document.getElementById('page-download-tools');
+  pageDownloadTools.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
   if (section) section.classList.remove('hidden');
 }
 
@@ -76,15 +76,20 @@ function showPage(pageId) {
   pageSections.forEach(s => s.classList.add('hidden'));
   navLinks.forEach(link => link.classList.remove('active'));
 
-  const target = document.getElementById('section-' + pageId);
+  const target = document.getElementById('page-' + pageId);
   if (target) {
     target.classList.remove('hidden');
   }
 
-  const activeLink = document.querySelector(`.nav-link[data-section="${pageId}"]`);
+  const activeLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
   if (activeLink) activeLink.classList.add('active');
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// Navigate to a page (called from tool-card onclick handlers)
+function navigateTo(pageId) {
+  showPage(pageId);
 }
 
 function isBackendOnlyMessage(message) {
