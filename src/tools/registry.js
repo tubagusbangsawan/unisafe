@@ -1,7 +1,11 @@
-// src/tools/registry.js
-// Tool registry for UNISAFE Phase 2 — ESM
+/**
+ * Tool Registry — Phase 2
+ *
+ * A simple JSON-based registry of tools available in UNISAFE.
+ * Stable tools appear in the catalog; planned/beta tools are hidden.
+ */
 
-export const TOOLS = [
+const TOOLS = [
   {
   id: 'youtube-downloader',
   slug: 'youtube-downloader',
@@ -12,19 +16,76 @@ export const TOOLS = [
   status: 'stable',
   inputType: 'url',
   processingMode: 'server',
-  route: '#download-tools',
-  view: null
+  route: 'download-tools',
+  view: null,
+  icon: '▶️',
+  },
+  {
+  id: 'text-converter',
+  slug: 'text-converter',
+  name: 'Text Converter',
+  category: 'text',
+  description: 'Convert text between formats (JSON, CSV, XML, Markdown).',
+  keywords: ['text', 'converter', 'json', 'csv', 'xml', 'markdown'],
+  status: 'planned',
+  inputType: 'text',
+  processingMode: 'browser',
+  route: null,
+  view: null,
+  icon: '📝',
+  },
+  {
+  id: 'image-compressor',
+  slug: 'image-compressor',
+  name: 'Image Compressor',
+  category: 'image',
+  description: 'Compress and optimize images for web use.',
+  keywords: ['image', 'compress', 'optimize', 'webp', 'png', 'jpg'],
+  status: 'planned',
+  inputType: 'file',
+  processingMode: 'browser',
+  route: null,
+  view: null,
+  icon: '🖼️',
+  },
+  {
+  id: 'pdf-merger',
+  slug: 'pdf-merger',
+  name: 'PDF Merger',
+  category: 'utility',
+  description: 'Merge multiple PDF files into a single document.',
+  keywords: ['pdf', 'merge', 'combine', 'document'],
+  status: 'planned',
+  inputType: 'file',
+  processingMode: 'server',
+  route: null,
+  view: null,
+  icon: '📄',
+  },
+  {
+  id: 'calculator',
+  slug: 'calculator',
+  name: 'Calculator',
+  category: 'utility',
+  description: 'Basic and scientific calculator for everyday math.',
+  keywords: ['calculator', 'math', 'calculate', 'science'],
+  status: 'planned',
+  inputType: 'text',
+  processingMode: 'browser',
+  route: null,
+  view: null,
+  icon: '🔢',
   }
 ];
 
 // Derive unique categories from tools
-export const CATEGORIES = [...new Set(TOOLS.map(t => t.category))];
+const CATEGORIES = [...new Set(TOOLS.map((t) => t.category))].sort();
 
 /**
  * Return only stable tools (visible in the catalog).
  */
 export function getStableTools() {
-  return TOOLS.filter(t => t.status === 'stable');
+  return TOOLS.filter((t) => t.status === 'stable');
 }
 
 /**
@@ -32,19 +93,39 @@ export function getStableTools() {
  * Searches across name, description, and keywords.
  */
 export function searchTools(query) {
-  if (!query) return TOOLS;
-  const q = query.toLowerCase();
-  return TOOLS.filter(t =>
+  if (!query || !query.trim()) return getStableTools();
+  const q = query.toLowerCase().trim();
+  return getStableTools().filter(
+  (t) =>
   t.name.toLowerCase().includes(q) ||
   t.description.toLowerCase().includes(q) ||
-  t.keywords.some(k => k.toLowerCase().includes(q))
+  t.keywords.some((kw) => kw.toLowerCase().includes(q))
   );
 }
 
 /**
  * Filter tools by category.
+ * Returns stable tools matching the given category.
  */
 export function filterByCategory(category) {
-  if (!category || category === 'all') return TOOLS;
-  return TOOLS.filter(t => t.category === category);
+  if (!category || category === '') return getStableTools();
+  return getStableTools().filter((t) => t.category === category);
 }
+
+/**
+ * Search and filter combined: apply category filter first, then search.
+ */
+export function searchAndFilter(query, category) {
+  let tools = filterByCategory(category);
+  if (query && query.trim()) {
+  tools = searchTools(query);
+  // Re-apply category after search since searchTools already filters stable
+  if (category && category !== '') {
+  tools = tools.filter((t) => t.category === category);
+  }
+  }
+  return tools;
+}
+
+// Also export raw data for frontend use
+export { TOOLS, CATEGORIES };
