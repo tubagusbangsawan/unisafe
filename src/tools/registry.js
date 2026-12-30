@@ -1,11 +1,7 @@
-/**
- * Tool Registry — Phase 2
- *
- * A simple JSON-based registry of tools available in UNISAFE.
- * Stable tools appear in the catalog; planned/beta tools are hidden.
- */
+// src/tools/registry.js — ESM
+// Tool registry for UNISAFE Phase 2
 
-const TOOLS = [
+export const TOOLS = [
   {
   id: 'youtube-downloader',
   slug: 'youtube-downloader',
@@ -16,7 +12,7 @@ const TOOLS = [
   status: 'stable',
   inputType: 'url',
   processingMode: 'server',
-  route: 'download-tools',
+  route: '#download-tools',
   view: null,
   icon: '▶️',
   },
@@ -79,7 +75,7 @@ const TOOLS = [
 ];
 
 // Derive unique categories from tools
-const CATEGORIES = [...new Set(TOOLS.map((t) => t.category))].sort();
+export const CATEGORIES = [...new Set(TOOLS.map((t) => t.category))].sort();
 
 /**
  * Return only stable tools (visible in the catalog).
@@ -93,9 +89,9 @@ export function getStableTools() {
  * Searches across name, description, and keywords.
  */
 export function searchTools(query) {
-  if (!query || !query.trim()) return getStableTools();
+  if (!query || !query.trim()) return TOOLS;
   const q = query.toLowerCase().trim();
-  return getStableTools().filter(
+  return TOOLS.filter(
   (t) =>
   t.name.toLowerCase().includes(q) ||
   t.description.toLowerCase().includes(q) ||
@@ -105,11 +101,10 @@ export function searchTools(query) {
 
 /**
  * Filter tools by category.
- * Returns stable tools matching the given category.
  */
 export function filterByCategory(category) {
-  if (!category || category === '') return getStableTools();
-  return getStableTools().filter((t) => t.category === category);
+  if (!category || category === 'all') return TOOLS;
+  return TOOLS.filter((t) => t.category === category);
 }
 
 /**
@@ -118,14 +113,13 @@ export function filterByCategory(category) {
 export function searchAndFilter(query, category) {
   let tools = filterByCategory(category);
   if (query && query.trim()) {
-  tools = searchTools(query);
-  // Re-apply category after search since searchTools already filters stable
-  if (category && category !== '') {
-  tools = tools.filter((t) => t.category === category);
-  }
+  const q = query.toLowerCase().trim();
+  tools = tools.filter(
+  (t) =>
+  t.name.toLowerCase().includes(q) ||
+  t.description.toLowerCase().includes(q) ||
+  t.keywords.some((kw) => kw.toLowerCase().includes(q))
+  );
   }
   return tools;
 }
-
-// Also export raw data for frontend use
-export { TOOLS, CATEGORIES };
