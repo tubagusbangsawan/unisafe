@@ -1,5 +1,5 @@
 // src/tools/registry.js
-// Tool registry for UNISAFE Phase 2
+// Tool registry for UNISAFE Phase 2 — ESM
 
 export const TOOLS = [
   {
@@ -17,15 +17,19 @@ export const TOOLS = [
   }
 ];
 
+// Derive unique categories from tools
 export const CATEGORIES = [...new Set(TOOLS.map(t => t.category))];
 
+/**
+ * Return only stable tools (visible in the catalog).
+ */
 export function getStableTools() {
   return TOOLS.filter(t => t.status === 'stable');
 }
 
 /**
- * Search tools by query string across name, description, and keywords.
- * Case-insensitive partial match.
+ * Search tools by query string (case-insensitive).
+ * Searches across name, description, and keywords.
  */
 export function searchTools(query) {
   if (!query) return TOOLS;
