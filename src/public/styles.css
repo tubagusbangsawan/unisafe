@@ -150,3 +150,138 @@ footer {
     display: none;
   }
 }
+/* ─── Tool Catalog Styles ─── */
+
+/* Catalog controls (search + filter) */
+.catalog-controls {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.catalog-search-input,
+.catalog-filter-select {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: 0.875rem;
+  color: var(--primary-text);
+  outline: none;
+  font-family: inherit;
+}
+
+.catalog-search-input {
+  flex: 1;
+}
+
+.catalog-search-input:focus,
+.catalog-filter-select:focus {
+  border-color: var(--accent);
+}
+
+/* Catalog grid */
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+/* Catalog card */
+.catalog-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.catalog-card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.catalog-card-icon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.catalog-card-badge {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge-stable {
+  background: var(--accent);
+  color: #fff;
+}
+
+.badge-planned {
+  background: var(--border);
+  color: var(--secondary-text);
+}
+
+.catalog-card-desc {
+  font-size: 0.875rem;
+  color: var(--secondary-text);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.catalog-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.catalog-card-category {
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--secondary-text);
+}
+
+.catalog-open-btn {
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.catalog-open-btn:hover {
+  background: var(--accent-hover);
+}
+
+.catalog-planned-text {
+  font-size: 0.75rem;
+  color: var(--secondary-text);
+  font-style: italic;
+}
+
+/* No results */
+.catalog-no-results {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--secondary-text);
+}
+
+.catalog-no-results p {
+  font-size: 0.875rem;
+}
