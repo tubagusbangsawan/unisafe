@@ -38,7 +38,7 @@ app.get('/', (req, res) => {
 
 // Serve tools catalog page
 app.get('/tools', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(__dirname, 'public', 'tools.html'));
 });
 
 // 404 handler

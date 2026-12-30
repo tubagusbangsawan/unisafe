@@ -151,80 +151,6 @@ const categoryIcons = {
   utility: '🔧'
 };
 
-// Tool registry - embed static data directly
-const TOOLS = [
-  {
-  id: 'youtube-downloader',
-  slug: 'youtube-downloader',
-  name: 'YouTube Downloader',
-  category: 'video',
-  description: 'Download YouTube videos in various formats and qualities.',
-  keywords: ['youtube', 'video', 'download', 'mp4', 'mp3'],
-  status: 'stable',
-  inputType: 'url',
-  processingMode: 'server',
-  route: 'download-tools',
-  icon: '▶️',
-  },
-  {
-  id: 'text-converter',
-  slug: 'text-converter',
-  name: 'Text Converter',
-  category: 'text',
-  description: 'Convert text between formats (JSON, CSV, XML, Markdown).',
-  keywords: ['text', 'converter', 'json', 'csv', 'xml', 'markdown'],
-  status: 'planned',
-  inputType: 'text',
-  processingMode: 'browser',
-  route: null,
-  icon: '📝',
-  },
-  {
-  id: 'image-compressor',
-  slug: 'image-compressor',
-  name: 'Image Compressor',
-  category: 'image',
-  description: 'Compress and optimize images for web use.',
-  keywords: ['image', 'compress', 'optimize', 'webp', 'png', 'jpg'],
-  status: 'planned',
-  inputType: 'file',
-  processingMode: 'browser',
-  route: null,
-  icon: '🖼️',
-  },
-  {
-  id: 'pdf-merger',
-  slug: 'pdf-merger',
-  name: 'PDF Merger',
-  category: 'utility',
-  description: 'Merge multiple PDF files into a single document.',
-  keywords: ['pdf', 'merge', 'combine', 'document'],
-  status: 'planned',
-  inputType: 'file',
-  processingMode: 'server',
-  route: null,
-  icon: '📄',
-  },
-  {
-  id: 'calculator',
-  slug: 'calculator',
-  name: 'Calculator',
-  category: 'utility',
-  description: 'Basic and scientific calculator for everyday math.',
-  keywords: ['calculator', 'math', 'calculate', 'science'],
-  status: 'planned',
-  inputType: 'text',
-  processingMode: 'browser',
-  route: null,
-  icon: '🔢',
-  },
-];
-
-const CATEGORIES = ['video', 'text', 'image', 'utility', 'developer'];
-
-// Tools registry - embedded for static deployment
-import { TOOLS, CATEGORIES, getStableTools, searchTools, filterByCategory } from '/src/tools/registry.js';
-
 // State
 let currentJob = null;
 let selectedFormat = null;
@@ -288,6 +214,12 @@ const errorMessage = document.getElementById('errorMessage');
 const retryBtn = document.getElementById('retryBtn');
 const changeUrlBtn = document.getElementById('changeUrlBtn');
 
+// Catalog DOM elements
+const catalogSearch = document.getElementById('catalogSearch');
+const catalogCategory = document.getElementById('catalogCategory');
+const catalogGrid = document.getElementById('catalogGrid');
+const catalogNoResults = document.getElementById('catalogNoResults');
+
 // Helpers
 function showDownloaderSection(section) {
   const downloadTools = document.getElementById('page-download-tools');
@@ -302,7 +234,7 @@ function showPage(pageId) {
 
   const target = document.getElementById('page-' + pageId);
   if (target) {
-    target.classList.remove('hidden');
+  target.classList.remove('hidden');
   }
 
   const activeLink = document.querySelector(`.nav-link[data-section="${pageId}"]`);
@@ -325,7 +257,7 @@ function cleanDisplayMessage(message) {
   const text = String(message || '');
   // Jangan pernah tampilkan dump command / usage yt-dlp ke user
   if (isBackendOnlyMessage(text)) {
-    return 'Gagal mengunduh video. Coba format lain atau ulangi beberapa saat lagi.';
+  return 'Gagal mengunduh video. Coba format lain atau ulangi beberapa saat lagi.';
   }
   return text || 'Terjadi kesalahan. Coba lagi.';
 }
@@ -333,7 +265,7 @@ function cleanDisplayMessage(message) {
 function cleanProgressMessage(message) {
   const text = String(message || '');
   if (isBackendOnlyMessage(text)) {
-    return 'Mengunduh video...';
+  return 'Mengunduh video...';
   }
   return text || 'Mengunduh video...';
 }
@@ -347,13 +279,13 @@ function renderProgress(pct, allowComplete = false) {
 
 function animateProgress() {
   if (displayedProgress < targetProgress) {
-    const gap = targetProgress - displayedProgress;
-    displayedProgress = Math.min(targetProgress, displayedProgress + Math.max(0.6, gap * 0.14));
-    renderProgress(displayedProgress);
-    progressFrame = requestAnimationFrame(animateProgress);
+  const gap = targetProgress - displayedProgress;
+  displayedProgress = Math.min(targetProgress, displayedProgress + Math.max(0.6, gap * 0.14));
+  renderProgress(displayedProgress);
+  progressFrame = requestAnimationFrame(animateProgress);
   } else {
-    renderProgress(targetProgress);
-    progressFrame = null;
+  renderProgress(targetProgress);
+  progressFrame = null;
   }
 }
 
@@ -383,11 +315,11 @@ function resetDownloadUI() {
   downloadBtn.disabled = false;
   downloadBtn.textContent = 'Unduh';
   document.querySelectorAll('.format-btn').forEach(b => {
-    b.classList.remove('downloading');
-    b.disabled = false;
-    if (selectedFormat && b.dataset.formatId === selectedFormat) {
-      b.classList.add('selected');
-    }
+  b.classList.remove('downloading');
+  b.disabled = false;
+  if (selectedFormat && b.dataset.formatId === selectedFormat) {
+  b.classList.add('selected');
+  }
   });
 }
 
@@ -398,23 +330,23 @@ function clearError(target = urlError) {
 
 async function apiCall(method, path, body = null) {
   const options = {
-    method,
-    headers: {
-      'Content-Type': 'application/json',
-    },
+  method,
+  headers: {
+  'Content-Type': 'application/json',
+  },
   };
 
   if (body) {
-    options.body = JSON.stringify(body);
+  options.body = JSON.stringify(body);
   }
 
   const response = await fetch(`${API_BASE}${path}`, options);
   const data = await response.json();
 
   if (!response.ok) {
-    const error = new Error(data.message || 'API error');
-    error.response = data;
-    throw error;
+  const error = new Error(data.message || 'API error');
+  error.response = data;
+  throw error;
   }
 
   return data;
@@ -423,25 +355,25 @@ async function apiCall(method, path, body = null) {
 // Step 1: Platform selection
 platformBtns.forEach(btn => {
   btn.addEventListener('click', () => {
-    // Cancel any ongoing download
-    activePollId++;
-    if (isDownloading && currentJob) {
-      apiCall('POST', `/downloads/${currentJob.id}/cancel`, {}).catch(() => {});
-    }
-    resetDownloadUI();
-    isDownloading = false;
+  // Cancel any ongoing download
+  activePollId++;
+  if (isDownloading && currentJob) {
+  apiCall('POST', `/downloads/${currentJob.id}/cancel`, {}).catch(() => {});
+  }
+  resetDownloadUI();
+  isDownloading = false;
 
-    platformBtns.forEach(b => b.classList.remove('selected'));
-    btn.classList.add('selected');
+  platformBtns.forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
 
-    selectedPlatformManually = btn.dataset.platform;
-    const platformInfo = platformColors[selectedPlatformManually];
-    platformName.textContent = platformInfo.label.toUpperCase();
-    platformName.style.backgroundColor = platformInfo.bg;
+  selectedPlatformManually = btn.dataset.platform;
+  const platformInfo = platformColors[selectedPlatformManually];
+  platformName.textContent = platformInfo.label.toUpperCase();
+  platformName.style.backgroundColor = platformInfo.bg;
 
-    // Show input section only
-    showDownloaderSection(inputSection);
-    urlInput.focus();
+  // Show input section only
+  showDownloaderSection(inputSection);
+  urlInput.focus();
   });
 });
 
@@ -452,32 +384,32 @@ urlForm.addEventListener('submit', async (e) => {
 
   const url = urlInput.value.trim();
   if (!url) {
-    showError('Masukkan URL terlebih dahulu');
-    return;
+  showError('Masukkan URL terlebih dahulu');
+  return;
   }
 
   currentUrl = url;
 
   try {
-    urlForm.querySelector('button').disabled = true;
+  urlForm.querySelector('button').disabled = true;
 
-    // Validate URL matches selected platform
-    const result = await apiCall('POST', '/detect', { url });
-    
-    if (result.platform !== selectedPlatformManually) {
-      showError(`URL tidak sesuai dengan platform ${selectedPlatformManually}. Terdeteksi: ${result.platform}`);
-      urlForm.querySelector('button').disabled = false;
-      return;
-    }
+  // Validate URL matches selected platform
+  const result = await apiCall('POST', '/detect', { url });
+  
+  if (result.platform !== selectedPlatformManually) {
+  showError(`URL tidak sesuai dengan platform ${selectedPlatformManually}. Terdeteksi: ${result.platform}`);
+  urlForm.querySelector('button').disabled = false;
+  return;
+  }
 
-    detectedPlatform = result.platform;
-    showDownloaderSection(platformSection);
+  detectedPlatform = result.platform;
+  showDownloaderSection(platformSection);
 
-    // Get metadata
-    await getMetadata(result.platform);
+  // Get metadata
+  await getMetadata(result.platform);
   } catch (error) {
-    showError(error.response?.message || error.message);
-    urlForm.querySelector('button').disabled = false;
+  showError(error.response?.message || error.message);
+  urlForm.querySelector('button').disabled = false;
   }
 });
 
@@ -485,152 +417,152 @@ urlForm.addEventListener('submit', async (e) => {
 urlInput.addEventListener('input', () => {
   // Clear metadata ketika user ubah URL
   if (currentUrl !== urlInput.value.trim()) {
-    metadataSection.classList.add('hidden');
-    formatsList.innerHTML = '';
-    selectedFormat = null;
-    downloadBtn.style.display = 'none';
-    downloadBtn.disabled = false;
-    clearError(formatError);
+  metadataSection.classList.add('hidden');
+  formatsList.innerHTML = '';
+  selectedFormat = null;
+  downloadBtn.style.display = 'none';
+  downloadBtn.disabled = false;
+  clearError(formatError);
   }
 });
 
 // Step 2: Get metadata and show formats
 async function getMetadata(platform) {
   try {
-    clearError(formatError);
+  clearError(formatError);
 
-    const result = await apiCall('POST', '/metadata', {
-      url: currentUrl,
-      platform,
-    });
+  const result = await apiCall('POST', '/metadata', {
+  url: currentUrl,
+  platform,
+  });
 
-    // Update metadata display
-    videoTitle.textContent = result.title || 'Judul tidak tersedia';
-    videoDuration.textContent = result.duration ? `Durasi: ${formatDuration(result.duration)}` : 'Durasi: —';
-    videoUploader.textContent = result.uploader ? `Channel/Akun: ${result.uploader}` : 'Channel/Akun: —';
+  // Update metadata display
+  videoTitle.textContent = result.title || 'Judul tidak tersedia';
+  videoDuration.textContent = result.duration ? `Durasi: ${formatDuration(result.duration)}` : 'Durasi: —';
+  videoUploader.textContent = result.uploader ? `Channel/Akun: ${result.uploader}` : 'Channel/Akun: —';
 
-    if (result.thumbnail) {
-      thumbnail.innerHTML = `<img src="${result.thumbnail}" alt="thumbnail" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 68%22%3E%3Crect fill=%22%23e0e0e0%22 width=%22120%22 height=%2268%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2212%22 fill=%22%23999%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Image%3C/text%3E%3C/svg%3E'">`;
-    }
+  if (result.thumbnail) {
+  thumbnail.innerHTML = `<img src="${result.thumbnail}" alt="thumbnail" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 68%22%3E%3Crect fill=%22%23e0e0e0%22 width=%22120%22 height=%2268%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2212%22 fill=%22%23999%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Image%3C/text%3E%3C/svg%3E'">`;
+  }
 
-    // Render format buttons grouped by category
-    formatsList.innerHTML = '';
-    selectedFormat = null;
+  // Render format buttons grouped by category
+  formatsList.innerHTML = '';
+  selectedFormat = null;
 
-    if (result.formats && result.formats.length > 0) {
-      // Group formats by category
-      const grouped = {
-        video: [],
-        audio: [],
-        other: []
-      };
-      
-      result.formats.forEach(format => {
-        const category = format.category || 'other';
-        if (grouped[category]) {
-          grouped[category].push(format);
-        }
-      });
+  if (result.formats && result.formats.length > 0) {
+  // Group formats by category
+  const grouped = {
+  video: [],
+  audio: [],
+  other: []
+  };
+  
+  result.formats.forEach(format => {
+  const category = format.category || 'other';
+  if (grouped[category]) {
+  grouped[category].push(format);
+  }
+  });
 
-      // Render each category
-      const categoryLabels = {
-        video: 'Video Options',
-        audio: 'Audio Only',
-        other: 'Other'
-      };
+  // Render each category
+  const categoryLabels = {
+  video: 'Video Options',
+  audio: 'Audio Only',
+  other: 'Other'
+  };
 
-      Object.entries(grouped).forEach(([category, formats]) => {
-        if (formats.length === 0) return;
+  Object.entries(grouped).forEach(([category, formats]) => {
+  if (formats.length === 0) return;
 
-        // Category container
-        const categoryDiv = document.createElement('div');
-        categoryDiv.className = 'format-category';
+  // Category container
+  const categoryDiv = document.createElement('div');
+  categoryDiv.className = 'format-category';
 
-        // Category title
-        const categoryTitle = document.createElement('div');
-        categoryTitle.className = 'format-category-title';
-        categoryTitle.textContent = categoryLabels[category];
-        categoryDiv.appendChild(categoryTitle);
+  // Category title
+  const categoryTitle = document.createElement('div');
+  categoryTitle.className = 'format-category-title';
+  categoryTitle.textContent = categoryLabels[category];
+  categoryDiv.appendChild(categoryTitle);
 
-        // Category items container
-        const itemsDiv = document.createElement('div');
-        itemsDiv.className = 'format-category-items';
+  // Category items container
+  const itemsDiv = document.createElement('div');
+  itemsDiv.className = 'format-category-items';
 
-        // Format buttons
-        formats.forEach(format => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'format-btn';
-          btn.dataset.formatId = format.id;
-          btn.innerHTML = `
-            <span class="format-label">${format.label}</span>
-            <span class="format-desc">${format.description}</span>
-          `;
+  // Format buttons
+  formats.forEach(format => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'format-btn';
+  btn.dataset.formatId = format.id;
+  btn.innerHTML = `
+  <span class="format-label">${format.label}</span>
+  <span class="format-desc">${format.description}</span>
+  `;
 
-          btn.addEventListener('click', () => {
-            document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('selected'));
-            btn.classList.add('selected');
-            selectedFormat = format.id;
-            downloadBtn.style.display = 'block';
-          });
+  btn.addEventListener('click', () => {
+  document.querySelectorAll('.format-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedFormat = format.id;
+  downloadBtn.style.display = 'block';
+  });
 
-          itemsDiv.appendChild(btn);
-        });
+  itemsDiv.appendChild(btn);
+  });
 
-        categoryDiv.appendChild(itemsDiv);
-        formatsList.appendChild(categoryDiv);
-      });
-    }
+  categoryDiv.appendChild(itemsDiv);
+  formatsList.appendChild(categoryDiv);
+  });
+  }
 
-    showDownloaderSection(metadataSection);
-    downloadBtn.style.display = 'none';
-    // Re-enable detect button untuk bisa ubah URL
-    urlForm.querySelector('button').disabled = false;
+  showDownloaderSection(metadataSection);
+  downloadBtn.style.display = 'none';
+  // Re-enable detect button untuk bisa ubah URL
+  urlForm.querySelector('button').disabled = false;
   } catch (error) {
-    showError(error.response?.message || error.message, formatError);
-    urlForm.querySelector('button').disabled = false;
+  showError(error.response?.message || error.message, formatError);
+  urlForm.querySelector('button').disabled = false;
   }
 }
 
 // Step 3: Start download
 downloadBtn.addEventListener('click', async () => {
   if (!selectedFormat || isDownloading) {
-    if (!selectedFormat) showError('Pilih format terlebih dahulu', formatError);
-    return;
+  if (!selectedFormat) showError('Pilih format terlebih dahulu', formatError);
+  return;
   }
 
   try {
-    downloadBtn.disabled = true;
-    downloadBtn.textContent = 'Memproses...';
-    isDownloading = true;
-    clearError(formatError);
+  downloadBtn.disabled = true;
+  downloadBtn.textContent = 'Memproses...';
+  isDownloading = true;
+  clearError(formatError);
 
-    const downloadSubtitle = document.getElementById('downloadSubtitle').checked;
-    const downloadThumbnail = document.getElementById('downloadThumbnail').checked;
+  const downloadSubtitle = document.getElementById('downloadSubtitle').checked;
+  const downloadThumbnail = document.getElementById('downloadThumbnail').checked;
 
-    const result = await apiCall('POST', '/downloads', {
-      url: currentUrl,
-      format: selectedFormat,
-      platform: detectedPlatform,
-      downloadSubtitle,
-      downloadThumbnail,
-    });
+  const result = await apiCall('POST', '/downloads', {
+  url: currentUrl,
+  format: selectedFormat,
+  platform: detectedPlatform,
+  downloadSubtitle,
+  downloadThumbnail,
+  });
 
-    currentJob = result;
+  currentJob = result;
 
-    // Show progress
-    showDownloaderSection(progressSection);
-    resetProgress();
-    setProgressTarget(1, 'Menghubungkan ke platform...');
-    progressFill.classList.add('active');
+  // Show progress
+  showDownloaderSection(progressSection);
+  resetProgress();
+  setProgressTarget(1, 'Menghubungkan ke platform...');
+  progressFill.classList.add('active');
 
-    // Poll for progress
-    await pollProgress(result.id);
+  // Poll for progress
+  await pollProgress(result.id);
   } catch (error) {
-    resetDownloadUI();
-    showDownloaderSection(metadataSection);
-    downloadBtn.style.display = 'block';
-    showError(error.response?.message || error.message, formatError);
+  resetDownloadUI();
+  showDownloaderSection(metadataSection);
+  downloadBtn.style.display = 'block';
+  showError(error.response?.message || error.message, formatError);
   }
 });
 
@@ -651,59 +583,59 @@ async function pollProgress(jobId, maxAttempts = 4800) {
   let lastShown = 0;
 
   while (attempts < maxAttempts && pollId === activePollId) {
-    try {
-      const result = await apiCall('GET', `/downloads/${jobId}`);
+  try {
+  const result = await apiCall('GET', `/downloads/${jobId}`);
 
-      if (pollId !== activePollId) return;
+  if (pollId !== activePollId) return;
 
-      const pct = Math.max(lastShown, Math.round(result.progress || 0));
-      lastShown = pct;
-      setProgressTarget(pct, result.message);
+  const pct = Math.max(lastShown, Math.round(result.progress || 0));
+  lastShown = pct;
+  setProgressTarget(pct, result.message);
 
-      if (result.status === 'completed') {
-        if (progressFrame !== null) cancelAnimationFrame(progressFrame);
-        progressFrame = null;
-        displayedProgress = 100;
-        targetProgress = 100;
-        renderProgress(100, true);
-        progressFill.classList.remove('active');
-        resetDownloadUI();
-        showDownloaderSection(successSection);
-        successFilename.textContent = result.filename || 'Download berhasil';
-        saveFileBtn.onclick = () => saveCompletedFile(jobId);
-        saveCompletedFile(jobId);
-        return;
-      }
+  if (result.status === 'completed') {
+  if (progressFrame !== null) cancelAnimationFrame(progressFrame);
+  progressFrame = null;
+  displayedProgress = 100;
+  targetProgress = 100;
+  renderProgress(100, true);
+  progressFill.classList.remove('active');
+  resetDownloadUI();
+  showDownloaderSection(successSection);
+  successFilename.textContent = result.filename || 'Download berhasil';
+  saveFileBtn.onclick = () => saveCompletedFile(jobId);
+  saveCompletedFile(jobId);
+  return;
+  }
 
-      if (result.status === 'failed') {
-        resetProgress();
-        progressFill.classList.remove('active');
-        resetDownloadUI();
-        errorTitle.textContent = 'Unduhan Gagal';
-        errorMessage.textContent = cleanDisplayMessage(result.error?.message);
-        showDownloaderSection(errorSection);
-        return;
-      }
+  if (result.status === 'failed') {
+  resetProgress();
+  progressFill.classList.remove('active');
+  resetDownloadUI();
+  errorTitle.textContent = 'Unduhan Gagal';
+  errorMessage.textContent = cleanDisplayMessage(result.error?.message);
+  showDownloaderSection(errorSection);
+  return;
+  }
 
-      if (result.status === 'cancelled') {
-        resetProgress();
-        progressFill.classList.remove('active');
-        resetDownloadUI();
-        errorTitle.textContent = 'Unduhan Dibatalkan';
-        errorMessage.textContent = 'Kamu membatalkan unduhan ini.';
-        showDownloaderSection(errorSection);
-        return;
-      }
+  if (result.status === 'cancelled') {
+  resetProgress();
+  progressFill.classList.remove('active');
+  resetDownloadUI();
+  errorTitle.textContent = 'Unduhan Dibatalkan';
+  errorMessage.textContent = 'Kamu membatalkan unduhan ini.';
+  showDownloaderSection(errorSection);
+  return;
+  }
 
-      // Still downloading, wait and retry (cepat agar tiap kenaikan persen terlihat)
-      await new Promise(resolve => setTimeout(resolve, 250));
-      attempts++;
-    } catch (error) {
-      if (pollId !== activePollId) return;
-      console.error('Progress poll error:', error);
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      attempts++;
-    }
+  // Still downloading, wait and retry (cepat agar tiap kenaikan persen terlihat)
+  await new Promise(resolve => setTimeout(resolve, 250));
+  attempts++;
+  } catch (error) {
+  if (pollId !== activePollId) return;
+  console.error('Progress poll error:', error);
+  await new Promise(resolve => setTimeout(resolve, 1000));
+  attempts++;
+  }
   }
 
   if (pollId !== activePollId) return;
@@ -721,8 +653,8 @@ async function pollProgress(jobId, maxAttempts = 4800) {
 function cancelDownload() {
   activePollId++;
   if (currentJob) {
-    // Try to abort on backend too
-    apiCall('POST', `/downloads/${currentJob.id}/cancel`, {}).catch(() => {});
+  // Try to abort on backend too
+  apiCall('POST', `/downloads/${currentJob.id}/cancel`, {}).catch(() => {});
   }
 }
 
@@ -768,29 +700,123 @@ retryBtn.addEventListener('click', () => {
   currentJob = null;
   clearError(formatError);
   if (currentUrl && formatsList.children.length > 0) {
-    showDownloaderSection(metadataSection);
-    downloadBtn.style.display = selectedFormat ? 'block' : 'none';
+  showDownloaderSection(metadataSection);
+  downloadBtn.style.display = selectedFormat ? 'block' : 'none';
   } else {
-    downloadAgainBtn.click();
+  downloadAgainBtn.click();
   }
 });
+
+// Catalog: render tool cards
+function renderCatalog(tools) {
+  catalogGrid.innerHTML = '';
+  
+  if (tools.length === 0) {
+  catalogNoResults.classList.remove('hidden');
+  return;
+  }
+  
+  catalogNoResults.classList.add('hidden');
+  
+  tools.forEach(tool => {
+  const card = document.createElement('article');
+  card.className = 'catalog-card';
+  
+  const icon = categoryIcons[tool.category] || '🔧';
+  const isPlanned = tool.status === 'planned';
+  const badgeClass = isPlanned ? 'catalog-badge planned' : 'catalog-badge';
+  const badgeText = isPlanned ? 'Planned' : 'Stable';
+  const canOpen = tool.route !== null && !isPlanned;
+  
+  card.innerHTML = `
+  <div class="catalog-card-header">
+  <div class="catalog-card-icon">${icon}</div>
+  <h3 class="catalog-card-title">${tool.name}</h3>
+  </div>
+  <p class="catalog-card-desc">${tool.description}</p>
+  <div class="catalog-card-footer">
+  <span class="${badgeClass}">${badgeText}</span>
+  ${canOpen ? `<button class="catalog-open-btn" data-route="${tool.route}">Open</button>` : '<span style="color: var(--secondary-text); font-size: 0.75rem;">Coming soon</span>'}
+  </div>
+  `;
+  
+  // Add click handler for Open button
+  const openBtn = card.querySelector('.catalog-open-btn');
+  if (openBtn) {
+  openBtn.addEventListener('click', (e) => {
+  e.preventDefault();
+  const route = e.target.dataset.route;
+  // Extract page id from route (e.g., '#download-tools' -> 'download-tools')
+  const pageId = route.replace('#', '');
+  showPage(pageId);
+  });
+  }
+  
+  catalogGrid.appendChild(card);
+  });
+}
+
+// Catalog: search and filter
+function updateCatalog() {
+  const query = catalogSearch ? catalogSearch.value.trim() : '';
+  const category = catalogCategory ? catalogCategory.value : '';
+  
+  let tools = getStableTools();
+  
+  // Filter by category
+  if (category) {
+  tools = filterByCategory(category);
+  }
+  
+  // Filter by search query
+  if (query) {
+  tools = searchTools(query);
+  }
+  
+  renderCatalog(tools);
+}
+
+// Catalog: populate category dropdown
+function populateCategories() {
+  if (!catalogCategory) return;
+  
+  CATEGORIES.forEach(cat => {
+  const option = document.createElement('option');
+  option.value = cat;
+  option.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+  catalogCategory.appendChild(option);
+  });
+}
+
+// Catalog: event listeners
+catalogSearch?.addEventListener('input', debounce(updateCatalog, 200));
+catalogCategory?.addEventListener('change', updateCatalog);
+
+// Debounce helper
+function debounce(fn, ms) {
+  let timer;
+  return function(...args) {
+  clearTimeout(timer);
+  timer = setTimeout(() => fn.apply(this, args), ms);
+  };
+}
 
 // Page navigation
 navLinks.forEach(link => {
   link.addEventListener('click', (e) => {
-    e.preventDefault();
-    const pageId = link.dataset.section;
-    if (pageId) {
-      showPage(pageId);
-    }
+  e.preventDefault();
+  const pageId = link.dataset.section;
+  if (pageId) {
+  showPage(pageId);
+  }
   });
 });
 
 // Hero / tool card CTAs that navigate to Download Tools
 document.querySelectorAll('[data-section="download-tools"]').forEach(el => {
   el.addEventListener('click', (e) => {
-    e.preventDefault();
-    showPage('download-tools');
+  e.preventDefault();
+  showPage('download-tools');
   });
 });
 
@@ -802,7 +828,7 @@ function formatDuration(seconds) {
   const secs = Math.floor(seconds % 60);
 
   if (hours > 0) {
-    return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
   return `${minutes}:${String(secs).padStart(2, '0')}`;
 }
@@ -814,9 +840,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Tool card buttons navigate to Download Tools
   document.querySelectorAll('.tool-card-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      showPage('download-tools');
-    });
+  btn.addEventListener('click', (e) => {
+  e.preventDefault();
+  showPage('download-tools');
   });
+  });
+
+  // Initialize catalog
+  populateCategories();
+  updateCatalog();
 });
