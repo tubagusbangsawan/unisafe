@@ -12,7 +12,7 @@ export const TOOLS = [
   status: 'stable',
   inputType: 'url',
   processingMode: 'server',
-  route: '#download-tools',
+  route: 'download-tools',
   view: null,
   icon: '▶️',
   },
@@ -87,11 +87,12 @@ export function getStableTools() {
 /**
  * Search tools by query string (case-insensitive).
  * Searches across name, description, and keywords.
+ * Only returns stable tools.
  */
 export function searchTools(query) {
-  if (!query || !query.trim()) return TOOLS;
+  if (!query || !query.trim()) return getStableTools();
   const q = query.toLowerCase().trim();
-  return TOOLS.filter(
+  return getStableTools().filter(
   (t) =>
   t.name.toLowerCase().includes(q) ||
   t.description.toLowerCase().includes(q) ||
@@ -101,10 +102,11 @@ export function searchTools(query) {
 
 /**
  * Filter tools by category.
+ * Only returns stable tools.
  */
 export function filterByCategory(category) {
-  if (!category || category === 'all') return TOOLS;
-  return TOOLS.filter((t) => t.category === category);
+  if (!category || category === '') return getStableTools();
+  return getStableTools().filter((t) => t.category === category);
 }
 
 /**
