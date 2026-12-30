@@ -127,4 +127,8 @@ function searchAndFilter(query, category) {
   return tools;
 }
 
-module.exports = { TOOLS, CATEGORIES, getStableTools, searchTools, filterByCategory, searchAndFilter };
+export { TOOLS, CATEGORIES, getStableTools, searchTools, filterByCategory, searchAndFilter };
+
+// Also export a JSON-serializable version for embedding in HTML
+export const TOOLS_JSON = JSON.stringify(TOOLS);
+export const CATEGORIES_JSON = JSON.stringify(CATEGORIES);
