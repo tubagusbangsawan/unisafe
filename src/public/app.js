@@ -66,8 +66,8 @@ const changeUrlBtn = document.getElementById('changeUrlBtn');
 
 // Helpers
 function showDownloaderSection(section) {
-  const pageDownloadTools = document.getElementById('page-download-tools');
-  pageDownloadTools.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+  const downloadTools = document.getElementById('section-download-tools');
+  downloadTools.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
   if (section) section.classList.remove('hidden');
 }
 
@@ -76,12 +76,12 @@ function showPage(pageId) {
   pageSections.forEach(s => s.classList.add('hidden'));
   navLinks.forEach(link => link.classList.remove('active'));
 
-  const target = document.getElementById('page-' + pageId);
+  const target = document.getElementById('section-' + pageId);
   if (target) {
     target.classList.remove('hidden');
   }
 
-  const activeLink = document.querySelector(`.nav-link[data-page="${pageId}"]`);
+  const activeLink = document.querySelector(`.nav-link[data-section="${pageId}"]`);
   if (activeLink) activeLink.classList.add('active');
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -529,7 +529,7 @@ downloadAgainBtn.addEventListener('click', () => {
 
   // Reset platform selection
   platformBtns.forEach(b => b.classList.remove('selected'));
-  showDownloaderSection(document.querySelector('#page-download-tools .platform-selector-section'));
+  showDownloaderSection(document.querySelector('#section-download-tools .platform-selector-section'));
   urlForm.querySelector('button').disabled = false;
 });
 
