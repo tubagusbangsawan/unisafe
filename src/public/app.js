@@ -1,156 +1,6 @@
 // API base URL
 const API_BASE = '/api';
 
-// Tools registry - embedded for static deployment
-const TOOLS = [
-  {
-  id: 'youtube-downloader',
-  slug: 'youtube-downloader',
-  name: 'YouTube Downloader',
-  category: 'video',
-  description: 'Download YouTube videos in various formats and qualities.',
-  keywords: ['youtube', 'video', 'download', 'mp4', 'mp3'],
-  status: 'stable',
-  inputType: 'url',
-  processingMode: 'server',
-  route: '#download-tools',
-  view: null
-  },
-  {
-  id: 'tiktok-downloader',
-  slug: 'tiktok-downloader',
-  name: 'TikTok Downloader',
-  category: 'video',
-  description: 'Download TikTok videos without watermark.',
-  keywords: ['tiktok', 'video', 'download', 'short-form'],
-  status: 'planned',
-  inputType: 'url',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'instagram-downloader',
-  slug: 'instagram-downloader',
-  name: 'Instagram Downloader',
-  category: 'image',
-  description: 'Download Instagram reels and photos.',
-  keywords: ['instagram', 'reels', 'photo', 'download'],
-  status: 'planned',
-  inputType: 'url',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'facebook-downloader',
-  slug: 'facebook-downloader',
-  name: 'Facebook Downloader',
-  category: 'video',
-  description: 'Download Facebook videos.',
-  keywords: ['facebook', 'video', 'download'],
-  status: 'planned',
-  inputType: 'url',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'twitter-downloader',
-  slug: 'twitter-downloader',
-  name: 'X (Twitter) Downloader',
-  category: 'video',
-  description: 'Download videos and GIFs from X/Twitter.',
-  keywords: ['twitter', 'x', 'video', 'gif', 'download'],
-  status: 'planned',
-  inputType: 'url',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'pdf-merger',
-  slug: 'pdf-merger',
-  name: 'PDF Merger',
-  category: 'utility',
-  description: 'Merge multiple PDF files into one.',
-  keywords: ['pdf', 'merge', 'utility', 'document'],
-  status: 'planned',
-  inputType: 'file',
-  processingMode: 'server',
-  route: null,
-  view: null
-  },
-  {
-  id: 'image-compressor',
-  slug: 'image-compressor',
-  name: 'Image Compressor',
-  category: 'image',
-  description: 'Compress images to reduce file size.',
-  keywords: ['image', 'compress', 'optimize', 'utility'],
-  status: 'planned',
-  inputType: 'file',
-  processingMode: 'browser',
-  route: null,
-  view: null
-  },
-  {
-  id: 'text-converter',
-  slug: 'text-converter',
-  name: 'Text Converter',
-  category: 'text',
-  description: 'Convert text between formats (JSON, CSV, XML, etc.).',
-  keywords: ['text', 'convert', 'json', 'csv', 'xml'],
-  status: 'planned',
-  inputType: 'text',
-  processingMode: 'browser',
-  route: null,
-  view: null
-  },
-  {
-  id: 'calculator',
-  slug: 'calculator',
-  name: 'Calculator',
-  category: 'utility',
-  description: 'Basic and scientific calculator.',
-  keywords: ['calculator', 'math', 'utility'],
-  status: 'planned',
-  inputType: 'text',
-  processingMode: 'browser',
-  route: null,
-  view: null
-  }
-];
-
-const CATEGORIES = [...new Set(TOOLS.map(t => t.category))];
-
-function getStableTools() {
-  return TOOLS.filter(t => t.status === 'stable');
-}
-
-function searchTools(query) {
-  if (!query) return getStableTools();
-  const q = query.toLowerCase();
-  return getStableTools().filter(t =>
-  t.name.toLowerCase().includes(q) ||
-  t.description.toLowerCase().includes(q) ||
-  t.keywords.some(k => k.toLowerCase().includes(q))
-  );
-}
-
-function filterByCategory(category) {
-  if (!category) return getStableTools();
-  return getStableTools().filter(t => t.category === category);
-}
-
-const categoryIcons = {
-  video: '🎬',
-  audio: '🎵',
-  image: '🖼️',
-  text: '📝',
-  utility: '🔧'
-};
-
 // State
 let currentJob = null;
 let selectedFormat = null;
@@ -213,12 +63,6 @@ const errorTitle = document.getElementById('errorTitle');
 const errorMessage = document.getElementById('errorMessage');
 const retryBtn = document.getElementById('retryBtn');
 const changeUrlBtn = document.getElementById('changeUrlBtn');
-
-// Catalog DOM elements
-const catalogSearch = document.getElementById('catalogSearch');
-const catalogCategory = document.getElementById('catalogCategory');
-const catalogGrid = document.getElementById('catalogGrid');
-const catalogNoResults = document.getElementById('catalogNoResults');
 
 // Helpers
 function showDownloaderSection(section) {
@@ -438,8 +282,8 @@ async function getMetadata(platform) {
 
   // Update metadata display
   videoTitle.textContent = result.title || 'Judul tidak tersedia';
-  videoDuration.textContent = result.duration ? `Durasi: ${formatDuration(result.duration)}` : 'Durasi: —';
-  videoUploader.textContent = result.uploader ? `Channel/Akun: ${result.uploader}` : 'Channel/Akun: —';
+  videoDuration.textContent = result.duration ? `Durasi: ${formatDuration(result.duration)}` : 'Durasi: \u2014';
+  videoUploader.textContent = result.uploader ? `Channel/Akun: ${result.uploader}` : 'Channel/Akun: \u2014';
 
   if (result.thumbnail) {
   thumbnail.innerHTML = `<img src="${result.thumbnail}" alt="thumbnail" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 68%22%3E%3Crect fill=%22%23e0e0e0%22 width=%22120%22 height=%2268%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2212%22 fill=%22%23999%22 text-anchor=%22middle%22 dy=%22.3em%22%3ENo Image%3C/text%3E%3C/svg%3E'">`;
@@ -707,100 +551,6 @@ retryBtn.addEventListener('click', () => {
   }
 });
 
-// Catalog: render tool cards
-function renderCatalog(tools) {
-  catalogGrid.innerHTML = '';
-  
-  if (tools.length === 0) {
-  catalogNoResults.classList.remove('hidden');
-  return;
-  }
-  
-  catalogNoResults.classList.add('hidden');
-  
-  tools.forEach(tool => {
-  const card = document.createElement('article');
-  card.className = 'catalog-card';
-  
-  const icon = categoryIcons[tool.category] || '🔧';
-  const isPlanned = tool.status === 'planned';
-  const badgeClass = isPlanned ? 'catalog-badge planned' : 'catalog-badge';
-  const badgeText = isPlanned ? 'Planned' : 'Stable';
-  const canOpen = tool.route !== null && !isPlanned;
-  
-  card.innerHTML = `
-  <div class="catalog-card-header">
-  <div class="catalog-card-icon">${icon}</div>
-  <h3 class="catalog-card-title">${tool.name}</h3>
-  </div>
-  <p class="catalog-card-desc">${tool.description}</p>
-  <div class="catalog-card-footer">
-  <span class="${badgeClass}">${badgeText}</span>
-  ${canOpen ? `<button class="catalog-open-btn" data-route="${tool.route}">Open</button>` : '<span style="color: var(--secondary-text); font-size: 0.75rem;">Coming soon</span>'}
-  </div>
-  `;
-  
-  // Add click handler for Open button
-  const openBtn = card.querySelector('.catalog-open-btn');
-  if (openBtn) {
-  openBtn.addEventListener('click', (e) => {
-  e.preventDefault();
-  const route = e.target.dataset.route;
-  // Extract page id from route (e.g., '#download-tools' -> 'download-tools')
-  const pageId = route.replace('#', '');
-  showPage(pageId);
-  });
-  }
-  
-  catalogGrid.appendChild(card);
-  });
-}
-
-// Catalog: search and filter
-function updateCatalog() {
-  const query = catalogSearch ? catalogSearch.value.trim() : '';
-  const category = catalogCategory ? catalogCategory.value : '';
-  
-  let tools = getStableTools();
-  
-  // Filter by category
-  if (category) {
-  tools = filterByCategory(category);
-  }
-  
-  // Filter by search query
-  if (query) {
-  tools = searchTools(query);
-  }
-  
-  renderCatalog(tools);
-}
-
-// Catalog: populate category dropdown
-function populateCategories() {
-  if (!catalogCategory) return;
-  
-  CATEGORIES.forEach(cat => {
-  const option = document.createElement('option');
-  option.value = cat;
-  option.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
-  catalogCategory.appendChild(option);
-  });
-}
-
-// Catalog: event listeners
-catalogSearch?.addEventListener('input', debounce(updateCatalog, 200));
-catalogCategory?.addEventListener('change', updateCatalog);
-
-// Debounce helper
-function debounce(fn, ms) {
-  let timer;
-  return function(...args) {
-  clearTimeout(timer);
-  timer = setTimeout(() => fn.apply(this, args), ms);
-  };
-}
-
 // Page navigation
 navLinks.forEach(link => {
   link.addEventListener('click', (e) => {
@@ -822,7 +572,7 @@ document.querySelectorAll('[data-section="download-tools"]').forEach(el => {
 
 // Format duration helper
 function formatDuration(seconds) {
-  if (!seconds) return '—';
+  if (!seconds) return '\u2014';
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const secs = Math.floor(seconds % 60);
@@ -831,6 +581,124 @@ function formatDuration(seconds) {
   return `${hours}:${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
   }
   return `${minutes}:${String(secs).padStart(2, '0')}`;
+}
+
+// ─── Tool Catalog ───
+let catalogTools = [];
+let catalogCategories = [];
+
+function renderCatalog(tools) {
+  const grid = document.getElementById('catalogGrid');
+  const noResults = document.getElementById('catalogNoResults');
+  if (!grid) return;
+
+  grid.innerHTML = '';
+
+  if (tools.length === 0) {
+  noResults.classList.remove('hidden');
+  return;
+  }
+
+  noResults.classList.add('hidden');
+
+  tools.forEach(tool => {
+  const card = document.createElement('article');
+  card.className = 'tool-card catalog-card';
+  card.innerHTML = `
+  <div class="catalog-card-header">
+  <span class="catalog-card-icon">${tool.icon || '\uD83D\uDD27'}</span>
+  <span class="catalog-card-badge ${tool.status === 'stable' ? 'badge-stable' : 'badge-planned'}">${tool.status}</span>
+  </div>
+  <h3 class="tool-card-title">${tool.name}</h3>
+  <p class="tool-card-desc">${tool.description}</p>
+  <div class="catalog-card-footer">
+  <span class="catalog-card-category">${tool.category}</span>
+  ${tool.status === 'stable' ? `<button class="btn btn-primary btn-small catalog-open-btn" data-route="${tool.route}">Open</button>` : '<span class="catalog-planned-text">Coming soon</span>'}
+  </div>
+  `;
+  grid.appendChild(card);
+  });
+
+  // Attach open button handlers
+  grid.querySelectorAll('.catalog-open-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+  e.preventDefault();
+  const route = btn.dataset.route;
+  if (route) showPage(route);
+  });
+  });
+}
+
+function populateCategoryFilter() {
+  const select = document.getElementById('catalogCategory');
+  if (!select) return;
+  catalogCategories.forEach(cat => {
+  const opt = document.createElement('option');
+  opt.value = cat;
+  opt.textContent = cat.charAt(0).toUpperCase() + cat.slice(1);
+  select.appendChild(opt);
+  });
+}
+
+function refreshCatalog() {
+  const query = (document.getElementById('catalogSearch')?.value || '').trim();
+  const category = document.getElementById('catalogCategory')?.value || '';
+  // Use the embedded registry data
+  const tools = catalogTools.filter(t => t.status === 'stable');
+  let filtered = tools;
+  if (query) {
+  const q = query.toLowerCase();
+  filtered = filtered.filter(
+  t =>
+  t.name.toLowerCase().includes(q) ||
+  t.description.toLowerCase().includes(q) ||
+  t.keywords.some(kw => kw.toLowerCase().includes(q))
+  );
+  }
+  if (category) {
+  filtered = filtered.filter(t => t.category === category);
+  }
+  renderCatalog(filtered);
+}
+
+function initToolCatalog() {
+  // Embed registry data directly (no fetch needed)
+  catalogTools = [
+  {
+  id: 'youtube-downloader',
+  slug: 'youtube-downloader',
+  name: 'YouTube Downloader',
+  category: 'video',
+  description: 'Download YouTube videos in various formats and qualities.',
+  keywords: ['youtube', 'video', 'download', 'mp4', 'mp3'],
+  status: 'stable',
+  inputType: 'url',
+  processingMode: 'server',
+  route: 'download-tools',
+  view: null,
+  icon: '\u25B6\uFE0F',
+  },
+  ];
+  catalogCategories = [...new Set(catalogTools.map(t => t.category))].sort();
+
+  populateCategoryFilter();
+  refreshCatalog();
+
+  // Search input with debounce
+  const searchInput = document.getElementById('catalogSearch');
+  if (searchInput) {
+  let timer;
+  searchInput.addEventListener('input', () => {
+  clearTimeout(timer);
+  timer = setTimeout(refreshCatalog, 200);
+  });
+  }
+
+  // Category filter
+  const categorySelect = document.getElementById('catalogCategory');
+  if (categorySelect) {
+  categorySelect.addEventListener('change', refreshCatalog);
+  }
 }
 
 // Initialize
@@ -846,7 +714,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   });
 
-  // Initialize catalog
-  populateCategories();
-  updateCatalog();
+  // Initialize tool catalog
+  initToolCatalog();
 });
