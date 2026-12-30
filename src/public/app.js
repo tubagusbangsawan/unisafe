@@ -529,7 +529,7 @@ downloadAgainBtn.addEventListener('click', () => {
 
   // Reset platform selection
   platformBtns.forEach(b => b.classList.remove('selected'));
-  showDownloaderSection(document.querySelector('#section-download-tools .platform-selector-section'));
+  showDownloaderSection(document.querySelector('#page-download-tools .platform-selector-section'));
   urlForm.querySelector('button').disabled = false;
 });
 
