@@ -22,6 +22,10 @@ const platformColors = {
   x: { bg: '#666666', label: 'X' },
 };
 
+// DOM elements - Page routing
+const navLinks = document.querySelectorAll('.nav-link');
+const pageSections = document.querySelectorAll('.page-section');
+
 // DOM elements - Platform selector
 const platformBtns = document.querySelectorAll('.platform-btn');
 const inputSection = document.getElementById('inputSection');
@@ -61,9 +65,26 @@ const retryBtn = document.getElementById('retryBtn');
 const changeUrlBtn = document.getElementById('changeUrlBtn');
 
 // Helpers
-function showSection(section) {
-  document.querySelectorAll('main > section:not(.platform-selector-section)').forEach(s => s.classList.add('hidden'));
+function showDownloaderSection(section) {
+  const downloadTools = document.getElementById('section-download-tools');
+  downloadTools.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
   if (section) section.classList.remove('hidden');
+}
+
+// Page-level routing
+function showPage(pageId) {
+  pageSections.forEach(s => s.classList.add('hidden'));
+  navLinks.forEach(link => link.classList.remove('active'));
+
+  const target = document.getElementById('section-' + pageId);
+  if (target) {
+    target.classList.remove('hidden');
+  }
+
+  const activeLink = document.querySelector(`.nav-link[data-section="${pageId}"]`);
+  if (activeLink) activeLink.classList.add('active');
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function isBackendOnlyMessage(message) {
@@ -190,7 +211,7 @@ platformBtns.forEach(btn => {
     platformName.style.backgroundColor = platformInfo.bg;
 
     // Show input section only
-    showSection(inputSection);
+    showDownloaderSection(inputSection);
     urlInput.focus();
   });
 });
@@ -221,7 +242,7 @@ urlForm.addEventListener('submit', async (e) => {
     }
 
     detectedPlatform = result.platform;
-    showSection(platformSection);
+    showDownloaderSection(platformSection);
 
     // Get metadata
     await getMetadata(result.platform);
@@ -332,7 +353,7 @@ async function getMetadata(platform) {
       });
     }
 
-    showSection(metadataSection);
+    showDownloaderSection(metadataSection);
     downloadBtn.style.display = 'none';
     // Re-enable detect button untuk bisa ubah URL
     urlForm.querySelector('button').disabled = false;
@@ -369,7 +390,7 @@ downloadBtn.addEventListener('click', async () => {
     currentJob = result;
 
     // Show progress
-    showSection(progressSection);
+    showDownloaderSection(progressSection);
     resetProgress();
     setProgressTarget(1, 'Menghubungkan ke platform...');
     progressFill.classList.add('active');
@@ -378,7 +399,7 @@ downloadBtn.addEventListener('click', async () => {
     await pollProgress(result.id);
   } catch (error) {
     resetDownloadUI();
-    showSection(metadataSection);
+    showDownloaderSection(metadataSection);
     downloadBtn.style.display = 'block';
     showError(error.response?.message || error.message, formatError);
   }
@@ -418,7 +439,7 @@ async function pollProgress(jobId, maxAttempts = 4800) {
         renderProgress(100, true);
         progressFill.classList.remove('active');
         resetDownloadUI();
-        showSection(successSection);
+        showDownloaderSection(successSection);
         successFilename.textContent = result.filename || 'Download berhasil';
         saveFileBtn.onclick = () => saveCompletedFile(jobId);
         saveCompletedFile(jobId);
@@ -431,7 +452,7 @@ async function pollProgress(jobId, maxAttempts = 4800) {
         resetDownloadUI();
         errorTitle.textContent = 'Unduhan Gagal';
         errorMessage.textContent = cleanDisplayMessage(result.error?.message);
-        showSection(errorSection);
+        showDownloaderSection(errorSection);
         return;
       }
 
@@ -441,7 +462,7 @@ async function pollProgress(jobId, maxAttempts = 4800) {
         resetDownloadUI();
         errorTitle.textContent = 'Unduhan Dibatalkan';
         errorMessage.textContent = 'Kamu membatalkan unduhan ini.';
-        showSection(errorSection);
+        showDownloaderSection(errorSection);
         return;
       }
 
@@ -464,7 +485,7 @@ async function pollProgress(jobId, maxAttempts = 4800) {
   resetDownloadUI();
   errorTitle.textContent = 'Waktu Unduhan Habis';
   errorMessage.textContent = 'Unduhan memakan waktu terlalu lama. Silakan coba lagi.';
-  showSection(errorSection);
+  showDownloaderSection(errorSection);
 }
 
 // Cancel download
@@ -482,7 +503,7 @@ cancelBtn.addEventListener('click', () => {
   resetProgress();
   progressFill.classList.remove('active');
   resetDownloadUI();
-  showSection(metadataSection);
+  showDownloaderSection(metadataSection);
   downloadBtn.style.display = selectedFormat ? 'block' : 'none';
 });
 
@@ -503,7 +524,7 @@ downloadAgainBtn.addEventListener('click', () => {
 
   // Reset platform selection
   platformBtns.forEach(b => b.classList.remove('selected'));
-  showSection(null);
+  showDownloaderSection(document.querySelector('#section-download-tools .platform-selector-section'));
   urlForm.querySelector('button').disabled = false;
 });
 
@@ -518,11 +539,30 @@ retryBtn.addEventListener('click', () => {
   currentJob = null;
   clearError(formatError);
   if (currentUrl && formatsList.children.length > 0) {
-    showSection(metadataSection);
+    showDownloaderSection(metadataSection);
     downloadBtn.style.display = selectedFormat ? 'block' : 'none';
   } else {
     downloadAgainBtn.click();
   }
+});
+
+// Page navigation
+navLinks.forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const sectionId = link.dataset.section;
+    if (sectionId) {
+      showPage(sectionId);
+    }
+  });
+});
+
+// Hero / tool card CTAs that navigate to Download Tools
+document.querySelectorAll('[data-section="download-tools"]').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.preventDefault();
+    showPage('download-tools');
+  });
 });
 
 // Format duration helper
@@ -540,5 +580,14 @@ function formatDuration(seconds) {
 
 // Initialize
 document.addEventListener('DOMContentLoaded', () => {
+  showPage('home');
   urlInput.focus();
+
+  // Tool card buttons navigate to Download Tools
+  document.querySelectorAll('.tool-card-btn').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+  e.preventDefault();
+  showPage('download-tools');
+  });
+  });
 });
